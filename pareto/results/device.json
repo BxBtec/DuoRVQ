@@ -1,0 +1,32 @@
+{
+  "cpu": "Apple M5 Max",
+  "device": "cpu",
+  "inter_op": 1,
+  "intra_op": 1,
+  "logical_cpus": 18,
+  "machine": "arm64",
+  "packages": {
+    "encodec": "0.1.1",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "soundfile": "0.14.0",
+    "torch": "2.10.0",
+    "torchaudio": "2.10.0"
+  },
+  "plan": "9239673de8aaba75c6afab5c39e18a59fee604d601baaeb7d351442e683f37a8",
+  "python": "3.12.10",
+  "reader": "aaf5ee29af26edf2c39080b7f7d9ef25dea8b5000cc2eb8b9cc30762f85e14e3",
+  "system": "macOS-26.6.2-arm64-arm-64bit",
+  "threads": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "TF_NUM_INTEROP_THREADS": "1",
+    "TF_NUM_INTRAOP_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "timers": {
+    "monotonic": "mach_absolute_time()",
+    "process_time": "clock_gettime(CLOCK_PROCESS_CPUTIME_ID)"
+  }
+}

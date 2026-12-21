@@ -1,0 +1,187 @@
+SHELL := /bin/sh
+PYTHON ?= python3.12
+export PYTHONDONTWRITEBYTECODE := 1
+export PYTHONOPTIMIZE := 0
+ifeq ($(shell uname -s),Darwin)
+export CPLUS_INCLUDE_PATH ?= $(shell xcrun --sdk macosx --show-sdk-path)/usr/include/c++/v1
+endif
+PARETO_OUT ?= salidas/pareto
+export PARETO_OUT
+PPY := $(PARETO_OUT)/venv/bin/python
+TFPY := $(PARETO_OUT)/tf/bin/python
+P := laboratorio/pareto
+WJOBS ?= 4
+
+.PHONY: help verify table-env tables quickstart own check-weights check-audio
+help:
+	@echo 'make check             Verify DuoRVQ evidence and HTML offline using Python 3.12'
+	@echo 'make smoke             Test pooled coding with generated weights and indices'
+	@echo 'make serve             Preview index.html on loopback only'
+	@echo 'make playback-status   Inspect a local follow-up run without starting it'
+	@echo 'make verify            Check packaged files without downloads'
+	@echo 'make audit             Verify the protocol, fitting and measurement records offline'
+	@echo 'make ec6x-audit        Check the separate EC6X comparison with Meta'
+	@echo 'make ec6x-tables       Recalculate its estimates and intervals offline with NumPy'
+	@echo 'make vectors           Test both decoders with synthetic integer weights'
+	@echo 'make tables            Recompute statistical tables from raw measurements'
+	@echo 'make paper             Rebuild the manuscript with pdfLaTeX and Python'
+	@echo 'make figures           Regenerate the separate vector figures with Poppler'
+	@echo 'make journal           Rebuild the two-column article and supplement'
+	@echo 'make quickstart        Set up the codecs and run a paired short CPU test'
+	@echo 'make own AUDIO=...     Use a stereo WAV or FLAC in prepared environments'
+	@echo 'make status            Inspect local progress without starting a job'
+	@echo 'make rerun-tree        Create a separate working copy for a full evaluation'
+	@echo 'make compare-run       Compare regenerated inputs and fitted weights after fit-models'
+	@echo 'See README.md and REPRODUCE.md for access terms and full replication.'
+include publicacion/publicacion.mk
+
+verify:
+	$(PYTHON) $(WF)/integrity.py verify
+.PHONY: audit
+audit: verify
+	$(PYTHON) $(WF)/audit_wf.py
+	$(PYTHON) $(WF)/ec6x_audit.py --negative-tests
+table-env:
+	$(PYTHON) $(P)/environment.py reader
+.PHONY: vectors
+vectors: table-env dentro-lector
+	$(PARETO_OUT)/reader/bin/python $(WF)/vectors.py
+tables: table-env
+	$(PARETO_OUT)/reader/bin/python $(WF)/stats_test.py
+	$(PARETO_OUT)/reader/bin/python $(WF)/prior_wf.py
+	$(PARETO_OUT)/reader/bin/python -u $(WF)/analysis.py --output $(WOUT)/recomputed
+	$(PYTHON) $(WF)/integrity.py tables
+	$(PARETO_OUT)/reader/bin/python -u $(WF)/independent_stats.py --tables $(WOUT)/recomputed
+	$(PARETO_OUT)/reader/bin/python $(WF)/ec6x_stats.py
+	$(PARETO_OUT)/reader/bin/python $(WF)/ec6x_crosscheck.py
+.PHONY: paper journal figures
+figures:
+	$(PYTHON) $(WF)/drawings_wf.py --dest $(WOUT)/typeset --check
+paper:
+	$(PYTHON) $(WF)/manuscript.py --dest $(WOUT)/typeset --check
+	$(PYTHON) $(WF)/supplement.py --dest $(WOUT)/typeset --check
+journal:
+	$(PYTHON) $(WF)/journal_wf.py --dest $(WOUT)/typeset --check
+quickstart:
+	$(MAKE) dentro-inicio
+own:
+	$(MAKE) dentro-propio
+check-weights:
+	$(MAKE) dentro-huellas
+.PHONY: pipeline-check
+pipeline-check:
+	$(MAKE) dentro-prueba-flujo
+check-audio: dentro-lector
+	$(PPY) -u $(WF)/own.py verify --work "$(TRIAL)"
+.PHONY: status rerun-tree compare-run
+compare-run:
+	$(PYTHON) $(WF)/replay_wf.py --fits
+status:
+	$(MAKE) dentro-estado
+rerun-tree:
+	$(PYTHON) $(WF)/rerun_wf.py
+FULL_STEPS := prepare-corpus make-indexes fit-models validate-models run-archives measure-cpu results
+.PHONY: $(FULL_STEPS)
+ifeq ($(wildcard .wf-copy.json),)
+$(FULL_STEPS): rerun-tree
+	$(MAKE) -C $(WOUT)/rerun PARETO_OUT=../.. $@
+else
+prepare-corpus:
+	mkdir -p $(WOUT)/meta
+	test -f $(WOUT)/meta/checked.csv || cp publicacion/resultados/external/checked.csv $(WOUT)/meta/
+	$(MAKE) dentro-ediciones
+	$(PPY) -u $(P)/corpus.py
+	$(PPY) -u $(WF)/jamendo.py earlier
+	$(PPY) -u $(P)/audit.py --acoustic
+	$(PPY) -u $(WF)/cohort.py historical
+	$(MAKE) dentro-replica
+	$(MAKE) dentro-fuentes WJOBS=3
+	$(MAKE) dentro-dobles WJOBS=3
+	$(MAKE) dentro-detalle-ediciones
+	$(MAKE) dentro-panel OPTS=external
+	$(MAKE) dentro-transfer-fuentes WJOBS=2
+	$(MAKE) dentro-transfer-panel
+	$(MAKE) dentro-cercanos OPTS=--transfer
+make-indexes:
+	$(MAKE) dentro-indices WPANEL=fit
+	$(MAKE) dentro-indices WPANEL=historical
+	$(MAKE) dentro-indices WPANEL=replica
+	$(MAKE) dentro-indices WPANEL=external
+	$(MAKE) dentro-indices WPANEL=transfer
+fit-models:
+	$(PPY) $(WF)/toolchain.py record
+	$(MAKE) dentro-fijar-ajuste
+	$(MAKE) dentro-entrenar
+	$(MAKE) dentro-auditar-ajuste
+validate-models:
+	$(MAKE) dentro-prueba-lector OPTS="--report publicacion/resultados/conformance.csv"
+	$(MAKE) dentro-independiente
+	$(MAKE) dentro-grafos
+run-archives:
+	$(MAKE) dentro-auditoria OPTS=--models
+	$(MAKE) dentro-cerrar OPTS=--record
+	$(MAKE) dentro-verificar
+	$(MAKE) dentro-medir
+	$(MAKE) dentro-revisar
+measure-cpu:
+	$(MAKE) dentro-cpu
+	$(MAKE) dentro-revisar-cpu
+results:
+	$(MAKE) dentro-auditoria
+	$(MAKE) dentro-tablas
+	$(MAKE) dentro-estadistica-independiente
+endif
+
+# EC6X is a separate, fixed-system validation. Never retrain either arm during tables.
+.PHONY: ec6x-audit ec6x-tables ec6x-weights ec6x-recipes ec6x-fit ec6x-lm ec6x-archives ec6x-status
+ec6x-audit:
+	$(PYTHON) $(WF)/ec6x_audit.py --negative-tests
+ec6x-tables: table-env
+	$(PARETO_OUT)/reader/bin/python $(WF)/ec6x_stats.py
+	$(PARETO_OUT)/reader/bin/python $(WF)/ec6x_crosscheck.py
+ec6x-recipes:
+	$(PYTHON) $(WF)/ec6x_replay.py recipes
+ec6x-weights:
+	$(PPY) $(WF)/ec6x_replay.py weights
+ec6x-fit:
+	$(PPY) -u $(WF)/ec6x_replay.py fit
+ec6x-lm:
+	$(PPY) -u $(WF)/ec6x_replay.py lm --jobs $(WJOBS) $(OPTS)
+ec6x-archives: dentro-lector
+	$(PPY) -u $(WF)/ec6x_replay.py ec6x --jobs $(WJOBS) $(OPTS)
+ec6x-status:
+	$(PYTHON) $(WF)/ec6x_status.py
+
+# P1. EC6X end-to-end playback uses the same output root as the frozen archive replay.
+.PHONY: playback-prepare playback-preflight playback-measure playback-status playback-export
+playback-prepare:
+	$(PPY) -u pareto/benchmark.py prepare
+playback-preflight: dentro-lector
+	$(PPY) -u pareto/benchmark.py preflight
+playback-measure: dentro-lector
+	$(PPY) -u pareto/benchmark.py measure
+playback-status:
+	$(PYTHON) pareto/benchmark.py status
+playback-export:
+	$(PYTHON) pareto/benchmark.py export
+
+.PHONY: smoke
+smoke: table-env dentro-lector
+	$(PARETO_OUT)/reader/bin/python pareto/smoke.py
+
+PORT ?= 8764
+.PHONY: html report serve dev-build prod-build refresh-front refresh-back
+html:
+	$(PYTHON) pareto/render.py
+report:
+	$(PYTHON) pareto/evidence.py
+serve:
+	$(PYTHON) pareto/serve.py --port $(PORT)
+refresh-front:
+	$(PYTHON) pareto/render.py --dest index.html
+refresh-back: report
+dev-build: refresh-front serve
+prod-build: html serve
+
+.PHONY: check
+check: audit report html

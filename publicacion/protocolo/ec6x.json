@@ -1,0 +1,20 @@
+{
+  "historical_sources": {
+    "06_pareto/resultados/exacto/ec/comparisons.csv": "188c94ad7f86224ed72ca7c6f2273d2b4253081c43364dc6bd4ead9f0bf9498c",
+    "06_pareto/resultados/exacto/ec/files.csv": "e4064cffbd8a9fe9119230a9d7215aa98f0a8cb0e49f078e46286c5dbbcd28be",
+    "06_pareto/seleccion.json": "f3471bdaa3061e7cfbaff0c499e6873506483de97adb8d892b10814e43cdee59"
+  },
+  "inputs": {
+    "publicacion/protocolo/ec6x.md": "d17ab82d0d58ba2d559e8387eec55b2d6e0bd46e513e9c1c333a77acdcc9ad75",
+    "publicacion/protocolo/evaluation.json": "2359ab692e04acebe78974536bf25ecdba4ed01be7a2cf9c351b94d59768f8ac",
+    "publicacion/resultados/cohorts/external-ec.csv": "519199c584584c1568a14f42640f6776832e2270dc3a777714285ad969a80894",
+    "publicacion/resultados/cohorts/external.csv": "99b043502c8e884552c75890b50419572e712295167acd4684346424f5af4e2e",
+    "publicacion/resultados/cohorts/historical-ec.csv": "bb5412aaa767296f93b3dca82eddba235e9489dfed680622f47e82dcbc77057c",
+    "publicacion/resultados/cohorts/historical.csv": "d5e92a8ff6d787c565918a8308c678a2d0350213055c54b40f64492962ef0526",
+    "publicacion/resultados/cohorts/replica-ec.csv": "41ee014031f718f882a207d244da45b3213c0ac1e449c037a5a93e02608798c8",
+    "publicacion/resultados/cohorts/replica.csv": "fcc187f98a688119525dc2b1d122a7ebb3ba93b5436bd70ea72129655cf6ffe2",
+    "publicacion/resultados/cohorts/transfer-ec.csv": "c0091e0272af22e566e7538cf57dabc692578cdcf941422800deb9ac4698c12a",
+    "publicacion/resultados/cohorts/transfer.csv": "f82c5129210af56711377b1a0e607270bd7c7b1b8fdbb9c9176b48d70231c1fa"
+  },
+  "utc": "2026-12-20T21:52:24+00:00"
+}

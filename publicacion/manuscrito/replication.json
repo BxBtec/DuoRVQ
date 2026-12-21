@@ -1,0 +1,3 @@
+{
+  "rerun_note": "On the same workstation, fresh working directories using cached source bytes and pinned codec files reproduced all 366 evaluation roster rows and all 1,671 training and development containers, byte for byte. A clean installation also passed six short reads on generated signals and another six on a local 24-bit, 44.1 kHz FLAC. We did not repeat all 48 fits in a second environment. Independent laboratory replication remains open."
+}

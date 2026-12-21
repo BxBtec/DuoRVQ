@@ -1,0 +1,40 @@
+{
+  "all_lower_bounds_positive": true,
+  "benchmark_comparison": {
+    "external": "below",
+    "replica": "overlaps",
+    "transfer": "below"
+  },
+  "benchmark_pct": 14.459354861861371,
+  "bootstrap": 20000,
+  "cohorts": [
+    "replica",
+    "external",
+    "transfer"
+  ],
+  "direction": {
+    "external": "smaller",
+    "replica": "smaller",
+    "transfer": "smaller"
+  },
+  "historical_seed_for_difference": 20261220,
+  "original_playback_median_s": 21.3425815,
+  "schema": "ec6x-1",
+  "seal": "8fd90d0abf7f33b54886535dcd6cb335a01fe3fd6280454a993b2990e60d4453",
+  "seed": 20261219,
+  "validation_library": {
+    "ec6x_bytes": 20194811,
+    "ec6x_installed": 40763115,
+    "ec6x_predictor": 20568304,
+    "hours": 11.9,
+    "installed_delta_bytes": 18319887,
+    "installed_saving_pct": 31.00703481519101,
+    "lm_bytes": 23101845,
+    "lm_installed": 59083002,
+    "lm_predictor": 35981157,
+    "n": 238,
+    "saved_bytes": 2907034,
+    "saving_pct": 12.583557720173433,
+    "wins": 238
+  }
+}

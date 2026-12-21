@@ -1,0 +1,49 @@
+\RequirePackage{fix-cm}
+\documentclass[journal,10pt,letterpaper]{IEEEtran}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\pdftrailerid{}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext}
+\usepackage{microtype}
+\usepackage{graphicx,booktabs,array}
+\usepackage{adjustbox}
+\usepackage{xcolor,tikz}
+\usepackage[pdfencoding=auto,psdextra,unicode=true]{hyperref}
+\usepackage{bookmark}
+\input{glyphtounicode}
+% Computer Modern extension glyphs used in the entropy and bootstrap equations.
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{summationtext}{2211}
+\pdfglyphtounicode{summationdisplay}{2211}
+\pdfglyphtounicode{radicalbig}{221A}
+\pdfgentounicode=1
+\definecolor{ink}{HTML}{14212A}
+\definecolor{ocean}{HTML}{055D60}
+\definecolor{seaglass}{HTML}{D9F1EC}
+\definecolor{copper}{HTML}{A14D25}
+\definecolor{peach}{HTML}{FAEAE0}
+\definecolor{slate}{HTML}{3F515B}
+\definecolor{edge}{HTML}{A7B4BA}
+\definecolor{fine}{HTML}{DCE4E4}
+\definecolor{mist}{HTML}{F3F7F6}
+\hypersetup{hidelinks,pdfauthor={},pdftitle={When does within-frame context save bits in neural audio recoding?}}
+\newcommand{\Blind}[1]{\textcolor{copper}{\emph{#1}}}
+\newcommand{\Missing}{\textcolor{copper}{---}}
+\newsavebox{\wftable}
+\newcommand{\wfstatus}{Private research draft, December 2026}
+\setlength{\emergencystretch}{1.1em}
+\renewcommand{\dbltopfraction}{.87}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.85}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+\setcounter{bottomnumber}{2}
+\raggedbottom
+\begin{document}
+\markboth{\wfstatus}{Within-frame context in neural audio recoding}

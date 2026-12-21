@@ -1,0 +1,1070 @@
+{
+  "ec6x_bytes": 20568304,
+  "ec6x_experts": [
+    {
+      "bytes": 14783260,
+      "key": "final_ec320c",
+      "numel": 14533376,
+      "sha256": "f11342332a6e7f90cffa63686ed02ba90ea16090c83b9ea71f3c2e2dac143e83"
+    },
+    {
+      "bytes": 5785022,
+      "key": "final_joint",
+      "numel": 5368440,
+      "sha256": "e59857037c94f9058f9b3e0c8ae85201ba821064e1b13233eb8322dc4316c39f"
+    }
+  ],
+  "ec6x_header_bytes": 22,
+  "ec6x_parameters": 19901816,
+  "lm_bytes": 35981157,
+  "lm_four_fp32_bytes": 16226784,
+  "lm_four_parameters": 4056696,
+  "lm_heads": 16,
+  "lm_parameters": 8986584,
+  "lm_tensors": [
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.norm_in.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.norm_in.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.self_attn.in_proj_weight",
+      "numel": 120000,
+      "shape": [
+        600,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.self_attn.in_proj_bias",
+      "numel": 600,
+      "shape": [
+        600
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.self_attn.out_proj.weight",
+      "numel": 40000,
+      "shape": [
+        200,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.self_attn.out_proj.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.linear1.weight",
+      "numel": 160000,
+      "shape": [
+        800,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.linear1.bias",
+      "numel": 800,
+      "shape": [
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.linear2.weight",
+      "numel": 160000,
+      "shape": [
+        200,
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.linear2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.norm1.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.norm1.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.norm2.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.0.norm2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.self_attn.in_proj_weight",
+      "numel": 120000,
+      "shape": [
+        600,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.self_attn.in_proj_bias",
+      "numel": 600,
+      "shape": [
+        600
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.self_attn.out_proj.weight",
+      "numel": 40000,
+      "shape": [
+        200,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.self_attn.out_proj.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.linear1.weight",
+      "numel": 160000,
+      "shape": [
+        800,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.linear1.bias",
+      "numel": 800,
+      "shape": [
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.linear2.weight",
+      "numel": 160000,
+      "shape": [
+        200,
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.linear2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.norm1.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.norm1.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.norm2.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.1.norm2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.self_attn.in_proj_weight",
+      "numel": 120000,
+      "shape": [
+        600,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.self_attn.in_proj_bias",
+      "numel": 600,
+      "shape": [
+        600
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.self_attn.out_proj.weight",
+      "numel": 40000,
+      "shape": [
+        200,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.self_attn.out_proj.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.linear1.weight",
+      "numel": 160000,
+      "shape": [
+        800,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.linear1.bias",
+      "numel": 800,
+      "shape": [
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.linear2.weight",
+      "numel": 160000,
+      "shape": [
+        200,
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.linear2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.norm1.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.norm1.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.norm2.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.2.norm2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.self_attn.in_proj_weight",
+      "numel": 120000,
+      "shape": [
+        600,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.self_attn.in_proj_bias",
+      "numel": 600,
+      "shape": [
+        600
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.self_attn.out_proj.weight",
+      "numel": 40000,
+      "shape": [
+        200,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.self_attn.out_proj.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.linear1.weight",
+      "numel": 160000,
+      "shape": [
+        800,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.linear1.bias",
+      "numel": 800,
+      "shape": [
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.linear2.weight",
+      "numel": 160000,
+      "shape": [
+        200,
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.linear2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.norm1.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.norm1.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.norm2.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.3.norm2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.self_attn.in_proj_weight",
+      "numel": 120000,
+      "shape": [
+        600,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.self_attn.in_proj_bias",
+      "numel": 600,
+      "shape": [
+        600
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.self_attn.out_proj.weight",
+      "numel": 40000,
+      "shape": [
+        200,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.self_attn.out_proj.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.linear1.weight",
+      "numel": 160000,
+      "shape": [
+        800,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.linear1.bias",
+      "numel": 800,
+      "shape": [
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.linear2.weight",
+      "numel": 160000,
+      "shape": [
+        200,
+        800
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.linear2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.norm1.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.norm1.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.norm2.weight",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "transformer.layers.4.norm2.bias",
+      "numel": 200,
+      "shape": [
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "emb.0.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "emb.1.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "emb.2.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "emb.3.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.4.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.5.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.6.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.7.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.8.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.9.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.10.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.11.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.12.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.13.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.14.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "emb.15.weight",
+      "numel": 205000,
+      "shape": [
+        1025,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.0.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.0.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.1.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.1.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.2.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.2.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.3.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": true,
+      "dtype": "float32",
+      "key": "linears.3.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.4.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.4.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.5.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.5.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.6.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.6.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.7.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.7.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.8.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.8.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.9.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.9.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.10.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.10.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.11.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.11.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.12.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.12.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.13.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.13.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.14.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.14.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.15.weight",
+      "numel": 204800,
+      "shape": [
+        1024,
+        200
+      ]
+    },
+    {
+      "active": false,
+      "dtype": "float32",
+      "key": "linears.15.bias",
+      "numel": 1024,
+      "shape": [
+        1024
+      ]
+    }
+  ],
+  "shared_bytes": 76337089,
+  "used_heads": 4
+}

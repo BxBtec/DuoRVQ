@@ -1,0 +1,152 @@
+{
+  "bootstrap": 50000,
+  "checker": "2ea4d0605871fb2766b310736a0dc0471ab65325b3bbe2bd97846bb07f80af73",
+  "evaluation": "2359ab692e04acebe78974536bf25ecdba4ed01be7a2cf9c351b94d59768f8ac",
+  "exact_files": 20544,
+  "main_estimates": [
+    {
+      "adjusted_hi": 5.949063774992604,
+      "adjusted_lo": 4.362974008532891,
+      "artist95_hi": 5.783937674178701,
+      "artist95_lo": 4.506088874782938,
+      "artists": 62,
+      "codec": "ec",
+      "cohort": "external",
+      "cross95_hi": 5.791687420118944,
+      "cross95_lo": 4.49633131657797,
+      "saving_pct": 5.116149576596586
+    },
+    {
+      "adjusted_hi": -5.0958529077636685,
+      "adjusted_lo": -10.393146913406303,
+      "artist95_hi": -5.568448439131292,
+      "artist95_lo": -9.868672992489286,
+      "artists": 62,
+      "codec": "ss",
+      "cohort": "external",
+      "cross95_hi": -5.5652600320694,
+      "cross95_lo": -9.871797610535305,
+      "saving_pct": -7.668824425001716
+    },
+    {
+      "adjusted_hi": 8.379918278240476,
+      "adjusted_lo": 7.24292808865842,
+      "artist95_hi": 8.275485524491698,
+      "artist95_lo": 7.347660440132866,
+      "artists": 62,
+      "codec": "mn",
+      "cohort": "external",
+      "cross95_hi": 8.277356977772442,
+      "cross95_lo": 7.34473394501159,
+      "saving_pct": 7.809688474452963
+    },
+    {
+      "adjusted_hi": 5.914290967758442,
+      "adjusted_lo": 4.858444714652581,
+      "artist95_hi": 5.792136884416354,
+      "artist95_lo": 4.964726867661613,
+      "artists": 127,
+      "codec": "ec",
+      "cohort": "replica",
+      "cross95_hi": 5.8090850238874605,
+      "cross95_lo": 4.947370744259683,
+      "saving_pct": 5.364752332462333
+    },
+    {
+      "adjusted_hi": 5.35728021773741,
+      "adjusted_lo": 4.850718010016333,
+      "artist95_hi": 5.309739236696485,
+      "artist95_lo": 4.895627842903016,
+      "artists": 127,
+      "codec": "ss",
+      "cohort": "replica",
+      "cross95_hi": 5.311949688628235,
+      "cross95_lo": 4.892583708514135,
+      "saving_pct": 5.097331664045345
+    },
+    {
+      "adjusted_hi": 8.42282812831217,
+      "adjusted_lo": 7.604509070832298,
+      "artist95_hi": 8.342862549656546,
+      "artist95_lo": 7.679832562959963,
+      "artists": 127,
+      "codec": "mn",
+      "cohort": "replica",
+      "cross95_hi": 8.34503622938651,
+      "cross95_lo": 7.679197722144774,
+      "saving_pct": 8.009195435918235
+    },
+    {
+      "adjusted_hi": 6.469911106139383,
+      "adjusted_lo": 5.341054981441518,
+      "artist95_hi": 6.342744965379444,
+      "artist95_lo": 5.451675160312191,
+      "artists": 128,
+      "codec": "ec",
+      "cohort": "historical",
+      "cross95_hi": 6.359652299345524,
+      "cross95_lo": 5.430713594749826,
+      "saving_pct": 5.878831531196846
+    },
+    {
+      "adjusted_hi": 5.687748757190272,
+      "adjusted_lo": 5.138171046707658,
+      "artist95_hi": 5.635730320754468,
+      "artist95_lo": 5.187315173366033,
+      "artists": 128,
+      "codec": "ss",
+      "cohort": "historical",
+      "cross95_hi": 5.638198169367024,
+      "cross95_lo": 5.18493109976349,
+      "saving_pct": 5.404616053772484
+    },
+    {
+      "adjusted_hi": 8.69352865869357,
+      "adjusted_lo": 7.812551104127071,
+      "artist95_hi": 8.614923592080194,
+      "artist95_lo": 7.896212521225887,
+      "artists": 128,
+      "codec": "mn",
+      "cohort": "historical",
+      "cross95_hi": 8.615703090883866,
+      "cross95_lo": 7.895962476208852,
+      "saving_pct": 8.256338334265015
+    },
+    {
+      "adjusted_hi": 4.281041152509488,
+      "adjusted_lo": 3.3084942632718293,
+      "artist95_hi": 4.172339354015265,
+      "artist95_lo": 3.4000257909039493,
+      "artists": 49,
+      "codec": "ec",
+      "cohort": "transfer",
+      "cross95_hi": 4.18498240254436,
+      "cross95_lo": 3.39032437395618,
+      "saving_pct": 3.777890959680562
+    },
+    {
+      "adjusted_hi": -5.49338025055865,
+      "adjusted_lo": -11.250868848744616,
+      "artist95_hi": -6.033637071624339,
+      "artist95_lo": -10.743880951372862,
+      "artists": 49,
+      "codec": "ss",
+      "cohort": "transfer",
+      "cross95_hi": -6.038478326786992,
+      "cross95_lo": -10.7523790988739,
+      "saving_pct": -8.419888852890885
+    },
+    {
+      "adjusted_hi": 7.583003980724398,
+      "adjusted_lo": 6.264895371322276,
+      "artist95_hi": 7.458504845047993,
+      "artist95_lo": 6.390691100534929,
+      "artists": 49,
+      "codec": "mn",
+      "cohort": "transfer",
+      "cross95_hi": 7.459539277500243,
+      "cross95_lo": 6.390441359487885,
+      "saving_pct": 6.9279725683927005
+    }
+  ]
+}

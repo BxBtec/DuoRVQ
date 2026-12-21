@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="DuoRVQ EC6X · Comparación reproducible de archivos, tiempos de decodificación y pesos frente al LM oficial de EnCodec.">
+<title>DuoRVQ · EC6X / Meta EnCodec</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<noscript>Activá JavaScript para explorar las mediciones locales. See pareto/ and publicacion/resultados/ec6x/ for the underlying data.</noscript>
+<header><div class="wrap mast">
+<a href="#top" class="brand" aria-label="DuoRVQ">
+<svg viewBox="0 0 45 32" width="41" height="31" aria-hidden="true"><path d="M3 11v10m6-15v20M15 2v28M21 7v18M27 2v28M33 6v20M39 11v10" stroke="currentColor" stroke-width="4.4"/></svg>
+DuoRVQ</a>
+<nav aria-label="Secciones"><a href="#costs" data-i="compare"></a><a href="#library" data-i="library"></a><a href="#method" data-i="method"></a></nav>
+<div class="lang" role="group" aria-label="Idioma / Language"><button id="es" lang="es" aria-pressed="true">ES</button><span></span><button id="en" lang="en" aria-pressed="false">EN</button></div>
+<a class="git" href="https://github.com/BxBtec/DuoRVQ" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span>GitHub</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+</div></header>
+<main id="top" class="wrap">
+<section class="hero" aria-labelledby="heading">
+<div class="lead"><div class="kicker"><b>EC6X</b><i></i> <span data-i="test"></span></div>
+<h1 id="heading">DuoRVQ <span>vs. Meta</span></h1><p id="standfirst"></p></div>
+<figure class="signal"><svg viewBox="0 0 460 120" id="signal" preserveAspectRatio="none" aria-hidden="true"></svg><figcaption id="signal-caption"></figcaption></figure>
+</section>
+<section id="costs" aria-labelledby="costtitle">
+<div class="controls">
+<h2 id="costtitle" data-i="compare"></h2>
+<div class="filters">
+<label class="select"><span data-i="set"></span><span class="drop"><select id="set"></select></span></label>
+<label class="select"><span data-i="clock"></span><span class="drop"><select id="clock"></select></span></label>
+<label class="select"><span data-i="weight"></span><span class="drop"><select id="weight"></select></span></label>
+</div></div>
+<div class="chart-head row"><div data-i="dimension"></div><div class="key meta">Meta <span>EnCodec LM</span></div><div class="key duo">DuoRVQ <span>EC6X</span></div><div class="head-ruler" data-i="scale"></div><div data-i="reduction"></div></div>
+<div id="metrics"></div>
+<div class="reading"><div id="score" aria-hidden="true"></div><div aria-live="polite"><strong id="verdict"></strong><p id="scope"></p></div><a id="reveal" href="#account"></a></div>
+</section>
+<section id="library" aria-labelledby="lib-title">
+<div class="section-tag"><span>01</span><span data-i="library"></span></div>
+<div class="intro"><h2 id="lib-title" data-i="libtitle"></h2><p id="lib-note"></p></div>
+<div class="matrix" id="matrix"></div>
+<p class="foot" id="ci-note"></p>
+</section>
+<section id="inspect" aria-labelledby="bytrack">
+<div class="section-tag"><span>02</span><span data-i="files"></span></div>
+<div class="intro"><h2 id="bytrack" data-i="inspect"></h2><p id="chart-note"></p></div>
+<div class="plot-head"><strong id="plot-set"></strong><button class="download" id="csv"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4"/></svg><span data-i="download"></span></button></div>
+<div class="plot"><svg id="plot" role="img" aria-labelledby="chart-note"></svg></div>
+<div class="scrub"><button id="prev" aria-label="Anterior">←</button><input id="rank" type="range" min="1" value="1" aria-label="Pista"><button id="next" aria-label="Siguiente">→</button></div>
+<div class="track" id="track" aria-live="polite"></div>
+</section>
+<section id="account" aria-labelledby="weight-title">
+<div class="section-tag"><span>03</span><span data-i="account"></span></div>
+<div class="intro"><h2 id="weight-title" data-i="weighttitle"></h2><p data-i="weighttext"></p></div>
+<div id="budgets"></div><p class="foot" data-i="modelnote"></p>
+</section>
+<section id="method" aria-labelledby="method-title">
+<div class="section-tag"><span>04</span><span data-i="method"></span></div>
+<div class="intro"><h2 id="method-title" data-i="methodtitle"></h2><p data-i="methodlead"></p></div>
+<div id="notes"></div>
+<div class="recipe"><span data-i="verify"></span><code id="command">make verify audit</code><button id="copy" data-i="copy"></button></div>
+<div id="links"><a href="publicacion/output/pdf/within-frame.pdf" data-i="paper"></a><a href="publicacion/output/pdf/supplement.pdf" data-i="supplement"></a><a href="pareto/protocol.md" data-i="protocol"></a><a href="REPRODUCE.md" data-i="steps"></a></div>
+</section>
+</main>
+<footer><div class="wrap"><span>DuoRVQ · EC6X</span><span data-i="offline"></span><a href="#top" data-i="top"></a></div></footer>
+<script type="application/json" id="evidence">@@DATA@@</script>
+<script>@@JS@@</script></body></html>

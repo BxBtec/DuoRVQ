@@ -1,0 +1,78 @@
+\RequirePackage{fix-cm}
+\documentclass[a4paper,11pt]{article}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\pdftrailerid{}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{libertinus}
+\usepackage[scale=0.94]{sourcesanspro}
+\usepackage[activate={true,nocompatibility},tracking=true,final]{microtype}
+\usepackage[top=23mm,bottom=22mm,left=22.5mm,right=22.5mm,headheight=24pt,headsep=15pt,footskip=30pt]{geometry}
+\usepackage{booktabs,array}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{fancyhdr}
+\usepackage[pdfencoding=auto,psdextra,unicode=true]{hyperref}
+\usepackage{bookmark}
+\usepackage{lastpage}
+\definecolor{ink}{HTML}{182936}
+\definecolor{ocean}{HTML}{075F61}
+\definecolor{seaglass}{HTML}{D9F1EC}
+\definecolor{copper}{HTML}{A44C23}
+\definecolor{peach}{HTML}{FAEAE0}
+\definecolor{slate}{HTML}{495B66}
+\definecolor{edge}{HTML}{ADBDC0}
+\definecolor{fine}{HTML}{DCE4E4}
+\definecolor{mist}{HTML}{F3F7F6}
+\hypersetup{colorlinks=true,urlcolor=ocean,linkcolor=ocean,citecolor=ocean,
+ pdfauthor={},pdftitle={When does within-frame context save bits in neural audio recoding?},
+ pdfsubject={A paired, multi-seed experiment in exact recoding of frozen neural audio representations},
+ pdfkeywords={audio compression, residual vector quantization, entropy coding, paired interventions},
+ pdfdisplaydoctitle=true}
+\input{glyphtounicode}
+% Computer Modern extension glyphs used in the entropy and bootstrap equations.
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{summationtext}{2211}
+\pdfglyphtounicode{summationdisplay}{2211}
+\pdfglyphtounicode{radicalbig}{221A}
+\pdfgentounicode=1
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt}
+\setlength{\emergencystretch}{1.9em}
+\hyphenpenalty=250
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\frenchspacing
+\newcommand{\PageName}{}
+\newcommand{\DraftState}{REVIEW COPY}
+\newcommand{\SmallName}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[102]{#1}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{ocean}{\SmallName{AUDIO COMPRESSION}}\hspace{9pt}{\color{edge}\rule{0.5pt}{6pt}}\hspace{9pt}{\sffamily\fontsize{9}{11}\selectfont Within-frame context}}
+\fancyhead[R]{{\color{slate}\sffamily\fontsize{9}{11}\selectfont\PageName}}
+\fancyfoot[L]{{\color{slate}\SmallName{\DraftState}\hspace{9pt}\sffamily\fontsize{8.7}{10}\selectfont December 2026}}
+\fancyfoot[R]{{\color{ocean}\sffamily\bfseries\fontsize{9.5}{11}\selectfont\thepage}\,{\color{edge}/}\,{\color{slate}\sffamily\fontsize{9.5}{11}\selectfont\pageref*{LastPage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{edge}\leaders\hrule height .45pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\Page}[2]{\clearpage\renewcommand{\PageName}{#1}\pdfbookmark[1]{#1}{pg#2}}
+\newcommand{\TitleText}[1]{\par{\raggedright\sffamily\bfseries\color{ink}\fontsize{25.8}{28.2}\selectfont #1\par}\vspace{0.8pt}}
+\newcommand{\Heading}[1]{\par\addvspace{4.1pt}{\raggedright\sffamily\bfseries\color{ink}\fontsize{19.4}{22.1}\selectfont #1\par}\nobreak\vspace{1.0pt}}
+\newcommand{\Sub}[1]{\par\addvspace{8.1pt}{\raggedright\sffamily\bfseries\color{ocean}\fontsize{13.0}{15}\selectfont #1\par}\nobreak\vspace{-1.8pt}}
+\newcommand{\FigureTitle}[2]{\par\addvspace{7pt}{\sffamily\fontsize{10.1}{12.3}\selectfont\textcolor{ocean}{\bfseries #1}\hspace{6.7pt}\textbf{#2}\par}\nobreak\vspace{-0.8pt}}
+\newcommand{\Note}[1]{\par\nobreak\vspace{-0.3pt}{\small\raggedright\sffamily\color{slate}\fontsize{9.35}{11.8}\selectfont #1\par}\addvspace{5.3pt}}
+\newcommand{\TheRef}[3]{\par\addvspace{3.3pt}\begingroup\hangindent=20pt\hangafter=1\makebox[20pt][l]{\sffamily\bfseries\color{ocean}#1}#2\ #3\par\endgroup}
+\newcommand{\Missing}{\textcolor{copper}{\sffamily ---}}
+\newcommand{\Blind}[1]{\textcolor{copper}{\itshape #1}}
+\newenvironment{wfarray}[2]{\par\begingroup\sffamily\fontsize{#2}{11.8}\selectfont\setlength{\tabcolsep}{3.4pt}\renewcommand{\arraystretch}{1.13}\arrayrulecolor{edge}\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule[0.65pt]}{\bottomrule[0.55pt]\end{tabular*}\par\endgroup}
+\begin{document}
+\color{ink}\fontsize{11.35}{14.7}\selectfont
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}

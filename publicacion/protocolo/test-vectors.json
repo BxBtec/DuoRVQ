@@ -1,0 +1,68 @@
+[
+  {
+    "archive": "cd2cef281537c6d7efac560a7fccf9ea302ac485e2d3537a2d7db331f4bd6a36",
+    "arm": "now",
+    "bytes": 1644,
+    "cdfs": "baee1e30dde37424a143d167e7c7627222c95b32bbf3c8d9d1fdfb5e67a80367",
+    "codec": "ec",
+    "decoded": "a6237f6fd4ba6420c9f9de30062739125b44c65fb9751a7a8b7c1e045a8dc2de",
+    "fixed": "a6237f6fd4ba6420c9f9de30062739125b44c65fb9751a7a8b7c1e045a8dc2de",
+    "model": "d033c7e11ba354cb2f1f6a9da8fbdb2b530069bc6cb328166bee76ba27266b12",
+    "symbols": 1272
+  },
+  {
+    "archive": "b94d641c46a38e1d84780b71178e4ca4b196ec73b99ba610bc9f43cca1729e3a",
+    "arm": "lag",
+    "bytes": 1643,
+    "cdfs": "47f38e32fa97f7932e57e6bd890a089e09125bb094267fd60c9997e7f5feea04",
+    "codec": "ec",
+    "decoded": "a6237f6fd4ba6420c9f9de30062739125b44c65fb9751a7a8b7c1e045a8dc2de",
+    "fixed": "a6237f6fd4ba6420c9f9de30062739125b44c65fb9751a7a8b7c1e045a8dc2de",
+    "model": "8130dd47df745dbb698af1635c58eb58f74f4d8101d09974acf5029b576d65c6",
+    "symbols": 1272
+  },
+  {
+    "archive": "f6db2283d1dd912ac337328e6ac9b3a47c46c7df1cb5814fceabb1478819370a",
+    "arm": "now",
+    "bytes": 1502,
+    "cdfs": "b0398d6d4ec55d0d4a138349077237fccf589fd46e058a41b2c1fe19cf5ce013",
+    "codec": "ss",
+    "decoded": "ff0cef9643a3548110cddc6ae4939c565dcb9b1c221670a4c28b2ef7f6553d8c",
+    "fixed": "ff0cef9643a3548110cddc6ae4939c565dcb9b1c221670a4c28b2ef7f6553d8c",
+    "model": "0bc0b1534aa1d6e37315a1a6ee3c0e6d77dc7a29c45308ebfdd6a0810317461f",
+    "symbols": 1164
+  },
+  {
+    "archive": "95eed63cd41a4647483bb0767b8bbadcb0473c8f56555b41bd3688f51faf7dfe",
+    "arm": "lag",
+    "bytes": 1503,
+    "cdfs": "5bfd294107a9ac708cb15ec735fd94a11d40387c286a07f4712dec8486a8d820",
+    "codec": "ss",
+    "decoded": "ff0cef9643a3548110cddc6ae4939c565dcb9b1c221670a4c28b2ef7f6553d8c",
+    "fixed": "ff0cef9643a3548110cddc6ae4939c565dcb9b1c221670a4c28b2ef7f6553d8c",
+    "model": "508581b3a819826a7a3b0271bfdf3c8c1c6b0ecd0857f6bee52e230b155f27b6",
+    "symbols": 1164
+  },
+  {
+    "archive": "6afe5c75ee7921ec17a190f1ddd508534da0a4a46d27d2ce0f41924cb9a5be03",
+    "arm": "now",
+    "bytes": 1986,
+    "cdfs": "749c5412f311d1cece8e535c5c500ce82dc293eb3dd41d2835cb398d64a755de",
+    "codec": "mn",
+    "decoded": "cd1f9f6b13965f8cd2c8b444fe943fd40a70c5a42fe467306581eea08d368701",
+    "fixed": "cd1f9f6b13965f8cd2c8b444fe943fd40a70c5a42fe467306581eea08d368701",
+    "model": "0a869830b62afa4a17a2169a444cd0075440ce2a13732913d3fe43d7ceddc96c",
+    "symbols": 1552
+  },
+  {
+    "archive": "85d41756fb381693ea742de906216e06217f70e6e01141d6c64021d0992e763f",
+    "arm": "lag",
+    "bytes": 1987,
+    "cdfs": "dcc22133e77a838b97ff0b0c8889c8526b6fee12bd4f6281c7f8e8b584925337",
+    "codec": "mn",
+    "decoded": "cd1f9f6b13965f8cd2c8b444fe943fd40a70c5a42fe467306581eea08d368701",
+    "fixed": "cd1f9f6b13965f8cd2c8b444fe943fd40a70c5a42fe467306581eea08d368701",
+    "model": "a13ed16e4016960c6e6431aa00f3d5025e4ce6193b57a2abdd3663b03d7002e3",
+    "symbols": 1552
+  }
+]

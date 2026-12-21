@@ -1,0 +1,50 @@
+{
+  "spec": {
+    "bootstrap": {
+      "draws": 50000,
+      "seed": 20261221,
+      "tails": [
+        "1/240",
+        "239/240"
+      ]
+    },
+    "inputs": {
+      "laboratorio/pareto/paths_lab.py": "d8bc65e3eaf6fec932d58e58ee770f8f11b704a059e60e3c2dcdfe9c38ac995a",
+      "laboratorio/pareto/recode.py": "896feb7e8417894ebbaceaf2270e8e4030759797508df6c395b526097395a895",
+      "laboratorio/pareto/streams.py": "a9e55270b4e8b5fdea91bceafaff395950084833bf2e02985c808ef888226642",
+      "pareto/benchmark.py": "2f8a31ab94992a6b0746051c19ce149a956f5a8bbeec55aeaea79ebed213f566",
+      "pareto/protocol.md": "cd9ceee6d1d416e11eac17fabc08b9329ef3be1c3e572e31833c5006452a3535",
+      "publicacion/codigo/common_wf.py": "74af4427758819538e4d58cd556dbeeffe0f0f3b2cf25a4c9ce60e4ff98218e5",
+      "publicacion/codigo/ec6x_audit.py": "147f79bca948046dedd57a6d405c9fded11d29e9555a8cc647849775df5aefe9",
+      "publicacion/codigo/ec6x_data.py": "e253bdc242b9dcd344a8e0815ec576430b3b709dd07c0dcf55ee45d914edaf86",
+      "publicacion/resultados/cohorts/fit-ec.csv": "ea1bf67042751fff136b5d01722d94c571034c1690ef99f17be70df6c1163d72",
+      "publicacion/resultados/ec6x/engines.json": "42a72dac9e238d80bb37949086ad97be1b9964f4e5c055c2b80f2e7f7d3c770d",
+      "publicacion/resultados/ec6x/history.csv": "e7755b5a652bf7b42ee4b6efd58ae3d29bb2b4d82d24e269536a4b82e000f8ab",
+      "publicacion/resultados/ec6x/pairs.csv": "761c4dd9c2e55eddd229b8cf5f492e70b04d137176e5bd08f99a457241c4a554",
+      "publicacion/resultados/ec6x/provenance.json": "2bfae362fcc56a4b433275fe5985f4e9c19e094d769807dc58f7e6d80cad11d0"
+    },
+    "model_sha256": {
+      "ec6x": "129998de5e5d5029247ee244925a371b75bea01773366f726038d5122d65372f",
+      "lm": "7add9fc31576e8ead38fe21256617c257bb356b12b589bcc7dc2e3ed022e6225",
+      "shared": "7e698e3eb4399126705ace95fd10d59cfdfdfc92e741787b0d6af0da81bc0961"
+    },
+    "n": 462,
+    "repeats": 3,
+    "schedule": "83b6b4722ee4ea1fec7c1eee11df1d5e533e282663913780abb3db5308568f72",
+    "seconds": 180,
+    "storage": "8fd90d0abf7f33b54886535dcd6cb335a01fe3fd6280454a993b2990e60d4453",
+    "study": "DuoRVQ-P1",
+    "warmup": {
+      "clip": "989bd4c67df472e7262de3092bf62e76829591f8b6bc3c77f89e0af1ef19ebc5",
+      "codec": "ec",
+      "container": "74c18ce7cb78d85f200706fc8a72a4260b1c9eb20f53378f345c5c0ba07d490d",
+      "fixed_bytes": "137156",
+      "id": "track_0962772",
+      "levels": "4",
+      "rows": "27272",
+      "source": "ce84883a74d21d82e1862a886ea990d12e94afc79cf9a3ec7b83bd53dc06e2b9",
+      "split": "dev"
+    }
+  },
+  "utc": "2026-12-21T02:52:11+00:00"
+}

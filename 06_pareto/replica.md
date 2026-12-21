@@ -1,0 +1,23 @@
+# Una segunda muestra de música · 20 de diciembre de 2026
+
+Extensión local posterior al examen de los 128 artistas de [la primera prueba](protocolo.md) y los 63 de [reinicios](reinicios.md). Los resultados previos motivan las metas. En la primera muestra el predictor de dos redes EC6X promedió 80.451,07 bytes por 180 s. La muestra siguiente no intervino en esas decisiones. Este plan local deja una huella reproducible sin aportar un sello de tiempo independiente.
+
+## Población y exclusiones
+
+Se fijan otras 128 entradas de [ManyMusic-Stim](https://zenodo.org/records/17425915), subcolección [MTG-Jamendo](https://github.com/MTG/mtg-jamendo-dataset). Después de la última entrada examinada para reinicios, posición 889 contando desde cero entre los MP3 con identificador numérico, se recorre el directorio central en orden. Se toma cada primera aparición con duración declarada de al menos 180 s cuyo ID de artista, álbum, SHA-256 de archivo y nombre normalizado de artista no coincidan con **ninguna** entrada anterior. Se detiene el recorrido al alcanzar 128 candidatos. El archivo [muestra.csv](resultados/replica/muestra.csv) tenía SHA-256 `aa9c5c6028f263d6150e8c936e3e4807c3f584c61181418d98dde126f868ec17` antes de descargar estos MP3.
+
+Se mantienen la conversión y el recorte central a 180 s del protocolo inicial. Se excluyen sin reposición archivos de un canal, de duración efectiva distinta de 180 s o con PCM idéntico a otra entrada retenida o previa. Se informan las exclusiones. Dos canales iguales se conservan. La auditoría compara quince ventanas de 12 s por obra contra las demás y contra las 749 grabaciones previas admisibles para el control de solapamiento. La búsqueda espectral de once bandas conserva el mejor vecino externo por ventana. Se afina el desfase cada 250 ms. Se marcan correlaciones espectrales mayores de 0,8 en 20 s o más y se calcula la correlación PCM de estos pares. El análisis de sensibilidad retira los casos marcados y las obras de dos canales idénticos. Este filtro puede omitir versiones de una canción. Se desconoce el solapamiento de los modelos públicos con el catálogo.
+
+## Pregunta A · fidelidad fija
+
+La tarea consiste en almacenar ECDC v0 de EnCodec 48 kHz a 6 kb/s nominales con menos bytes. Se evalúan EC6P y EC6X previos, el LM oficial y un predictor nuevo que se elegirá por tamaño medio en las 32 obras de desarrollo antes de medir candidatos sobre la réplica. En el ajuste se permiten las 525 obras de entrenamiento anteriores y transformaciones de esas obras. La extracción automática de índices de referencia en la réplica puede adelantarse. Se mantendrá sellada la primera selección y se registrará por separado la segunda, incluidos el método, los pesos, el código de lectura y los controles.
+
+Se exige que cada lector recupere el ECDC de referencia byte por byte. La comparación principal del candidato es el ahorro porcentual sobre la suma de bytes frente a **EC6X**, incluida toda la información por obra. Se reporta además el resultado frente al LM de Meta y frente a EC6P. Para considerar una mejora se requiere un límite inferior positivo en el intervalo percentil bilateral del 95 % por remuestreo de artistas apareados, 20.000 réplicas con reemplazo y semilla 20261219. El objetivo adicional de 3,5 kb/s se cumple en la muestra si el promedio es inferior a 78.750 bytes por obra. Se informa también cuántas obras lo alcanzan y el intervalo del promedio. La facilidad de compresión puede cambiar de una muestra a otra.
+
+La reproducción se medirá por separado en al menos los primeros 12 artistas por el orden de hash del protocolo original, con pesos residentes, calentamiento por método, rotación de orden, CPU del proceso y tiempo de pared desde bytes en memoria hasta PCM. Se exige mediana de CPU de hasta 0,25 s/s para llamar al candidato viable bajo ese presupuesto. Una mejora en tamaño no implica una mejora en tiempo, memoria o peso del lector. Se presentarán estos costos aunque la tasa no alcance el objetivo.
+
+## Pregunta B · reconstrucción distinta
+
+De manera independiente se usarán ventanas centrales de ocho segundos para comparar la línea de baja tasa con modelos compartidos. El perfil de esta prueba, las referencias y los criterios de decisión tendrán una ficha propia fijada antes de calcular resultados sobre las ventanas de esta réplica. Una medida perceptual automática no acredita el juicio de oyentes. Los resultados en esta muestra son otra prueba dentro de la misma colección de procedencia MP3.
+
+Los datos de audio de la réplica quedan en el directorio privado de trabajo. Solo se distribuyen el manifiesto, los diagnósticos y las mediciones. Los autores y las licencias de cada archivo figuran en el manifiesto.

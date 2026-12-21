@@ -1,0 +1,212 @@
+{
+  "code": {
+    "laboratorio/pareto/correct.py": "75f717236c3b94292ccf1597b25ecfdad637ed96616c9623c6b3471ffda7270f",
+    "laboratorio/pareto/export.py": "b0f932b71f2fe742969ace59f57de9962d755b9beb182cea4c133019a94360fc",
+    "laboratorio/pareto/joint.py": "fe4afb354fc9e3f3bb3c1d05bb7c92a1e55641372860ff87e4e4f71110e2e391",
+    "laboratorio/pareto/pooling.py": "d570f948bec0124734d3de67a53b33539f2af5a5677bd6ade96471ad2f4269be",
+    "laboratorio/pareto/teacher.py": "28f3fae3ef3b1b7ee4d7c6845e8ef3057889bfeaa5c70af9095fafc77e448cb3",
+    "laboratorio/pareto/train.py": "fcdc3b63ec667d867f39b02d0711d4058c88fb5286447cee07bc15d90be18961"
+  },
+  "group": 0,
+  "mode": 4519,
+  "models": {
+    "final_c128": {
+      "config": {
+        "batch": 2048,
+        "center": false,
+        "cross": true,
+        "depth": 2,
+        "dropout": 0.05,
+        "frames": 14317800,
+        "geometry": true,
+        "interval": 500,
+        "kind": "correction",
+        "lagged": false,
+        "limit": null,
+        "lr": 0.002,
+        "name": "final_c128",
+        "ntrain": 525,
+        "nvalid": 32,
+        "params": 1311744,
+        "seed": 2781,
+        "steps": 30000,
+        "train": [
+          "train"
+        ],
+        "val": [
+          "dev"
+        ],
+        "valid_batches": 24,
+        "wd": 0.025,
+        "width": 128
+      },
+      "files": {
+        "best.npz": "d310cfbd58bfb61d385d338b2b6e92355ea6ee235b8d0f4660f50652b166d09d",
+        "config.json": "59f1a6f206b797a473a3eb7b8c28238b1559eb9d5c4801119ac04cf127143f1b",
+        "files.json": "6e0eafcbb098b64030154aa17440d8a9f53b1b928680cf44f101181bcf3fb181",
+        "history.jsonl": "e64f03512128cdf1b698681012b2785142ebcf669f656659a9b003154e8be93b"
+      }
+    },
+    "final_ec320": {
+      "config": {
+        "active": null,
+        "attention": 7,
+        "batch": 10,
+        "context": 192,
+        "cross": true,
+        "delays": null,
+        "depth": 2,
+        "dropout": 0.12,
+        "fixed_embedding": false,
+        "fixed_output": false,
+        "frames": 14317800,
+        "geometry": true,
+        "interval": 1000,
+        "kind": "ec",
+        "lags": [
+          1
+        ],
+        "limit": null,
+        "lr": 0.00105,
+        "name": "final_ec320",
+        "ntrain": 525,
+        "nvalid": 32,
+        "params": 14533376,
+        "qat": null,
+        "quadratic": false,
+        "residual_drop": 0.025,
+        "resume": null,
+        "seed": 8128,
+        "seq": 192,
+        "steps": 74000,
+        "tied": false,
+        "train": [
+          "train"
+        ],
+        "val": [
+          "dev"
+        ],
+        "valid_batches": 26,
+        "wd": 0.055,
+        "width": 320
+      },
+      "files": {
+        "best.npz": "9b8feb90c04ac70c80478f3af025e24b4ed1dcec5e800140ce6c802462389f90",
+        "config.json": "1de7d51f20c8deae60aa6c2d7d5d77e2001345e3bae27b9b077cae2fade5312c",
+        "files.json": "6e0eafcbb098b64030154aa17440d8a9f53b1b928680cf44f101181bcf3fb181",
+        "history.jsonl": "b24a2578ba9c0d668b485e85bdda1600d395d6f3b914e896636aee93cf2420af"
+      }
+    },
+    "final_ec320c": {
+      "config": {
+        "active": null,
+        "attention": 7,
+        "batch": 5,
+        "context": 384,
+        "cross": true,
+        "delays": null,
+        "depth": 2,
+        "dropout": 0.11,
+        "fixed_embedding": false,
+        "fixed_output": false,
+        "frames": 14317800,
+        "geometry": true,
+        "interval": 500,
+        "kind": "ec",
+        "lags": [
+          1
+        ],
+        "limit": null,
+        "lr": 0.00032,
+        "name": "final_ec320c",
+        "ntrain": 525,
+        "nvalid": 32,
+        "params": 14533376,
+        "qat": null,
+        "quadratic": false,
+        "residual_drop": 0.02,
+        "resume": "final_ec320",
+        "seed": 8128,
+        "seq": 384,
+        "steps": 12500,
+        "tied": false,
+        "train": [
+          "train"
+        ],
+        "val": [
+          "dev"
+        ],
+        "valid_batches": 26,
+        "wd": 0.045,
+        "width": 320
+      },
+      "files": {
+        "best.npz": "8bcab5f71b617f26effdc325c04cc01bb8397ce08f22f88c83d8a8f6b57d7ca3",
+        "config.json": "4cae72e664eae29b7372b7aa07cda273b6300b1ad81b78bb3cb9ba180278003e",
+        "files.json": "6e0eafcbb098b64030154aa17440d8a9f53b1b928680cf44f101181bcf3fb181",
+        "history.jsonl": "09af67106e7b872b57e7ad7184886010aa2e3314eda8be96e105c7ffa7bfd531"
+      }
+    },
+    "final_joint": {
+      "config": {
+        "batch": 8,
+        "cross": true,
+        "cycles": 2,
+        "depth": 2,
+        "dropout": 0.05,
+        "frames": 14175000,
+        "geometry": true,
+        "initial_sha": "d310cfbd58bfb61d385d338b2b6e92355ea6ee235b8d0f4660f50652b166d09d",
+        "interval": 500,
+        "joint": true,
+        "kind": "correction",
+        "limit": null,
+        "lr": 1.5e-05,
+        "name": "final_joint",
+        "ntrain": 525,
+        "nvalid": 32,
+        "params": 5368440,
+        "seed": 89731,
+        "start": "final_c128",
+        "steps": 15000,
+        "temporal_dropout": 0.0,
+        "train": [
+          "train"
+        ],
+        "val": [
+          "dev"
+        ],
+        "valid_batches": 32,
+        "wd": 0.03,
+        "width": 128
+      },
+      "files": {
+        "best.npz": "c17c79322fbefc6d69eece04ff8f008a1945197d475b6d0f16fdfad774c0fd04",
+        "config.json": "fcbaf762e0c854e9881afd3c96a70c8feaa4876fb20a8163b660060731c938d1",
+        "files.json": "6e0eafcbb098b64030154aa17440d8a9f53b1b928680cf44f101181bcf3fb181",
+        "history.jsonl": "7fa103f5935af8df5015cf8194272f875a13343f7d07d12e35fbd845198172ec",
+        "teacher.npz": "266482f45107cb2b5b7ab4e98da77e30d3cb1cdba640587274b89ccd56c5406f"
+      }
+    },
+    "final_pair320": {
+      "config": {
+        "experts": [
+          "final_ec320c",
+          "final_joint"
+        ],
+        "kind": "pooling",
+        "scheme": 2,
+        "sha": [
+          "f11342332a6e7f90cffa63686ed02ba90ea16090c83b9ea71f3c2e2dac143e83",
+          "e59857037c94f9058f9b3e0c8ae85201ba821064e1b13233eb8322dc4316c39f"
+        ]
+      },
+      "files": {
+        "config.json": "314918d41122691350b447e8058732f11c83d9cf315a83a3f732e3ba7a5b5819"
+      }
+    }
+  },
+  "primary": "final_ec256c_4519_00",
+  "selection_utc": "2026-12-20T06:04:49+00:00",
+  "training_inputs": "ea1bf67042751fff136b5d01722d94c571034c1690ef99f17be70df6c1163d72"
+}

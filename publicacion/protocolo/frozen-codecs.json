@@ -1,0 +1,51 @@
+{
+  "ec": {
+    "book": "cde2a70d0e0088c6df91e3ca404fdea92c63f508a5841ff494bb49a74a9e1b4f",
+    "bytes": {
+      "encodec_48khz-7e698e3e.th": 76337089
+    },
+    "local": "torch/hub/checkpoints",
+    "prefix": "https://dl.fbaipublicfiles.com/encodec/v0/",
+    "sha256": {
+      "encodec_48khz-7e698e3e.th": "7e698e3eb4399126705ace95fd10d59cfdfdfc92e741787b0d6af0da81bc0961"
+    }
+  },
+  "mn": {
+    "book": "d0ae9e387e252938d1d3ec986fa896a0c038ad424fc429607328349320633bdb",
+    "bytes": {
+      "moss_audio_tokenizer_decode_full.onnx": 681902,
+      "moss_audio_tokenizer_decode_shared.data": 44198912,
+      "moss_audio_tokenizer_encode.data": 44507136,
+      "moss_audio_tokenizer_encode.onnx": 815775
+    },
+    "local": "moss",
+    "prefix": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/",
+    "sha256": {
+      "moss_audio_tokenizer_decode_full.onnx": "0fbbafe3fd4afa2a019af5c5ced204af6e2d1db044fa40f021525d2aee95b4ac",
+      "moss_audio_tokenizer_decode_shared.data": "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+      "moss_audio_tokenizer_encode.data": "aa751265b2bab2887eac224484546b194875aa7494b607115439b3dc6b228a2c",
+      "moss_audio_tokenizer_encode.onnx": "eadea4a645abdcf98714c7aead122ee2ce7da6e080f9f80b977cd1ca8e19473a"
+    }
+  },
+  "ss": {
+    "book": "8cf8424a8959bc8fd9f7a22708e4fb49cfee6ecb53eb1f68f5b065085d3317c6",
+    "bytes": {
+      "encoder/saved_model.pb": 2021350,
+      "encoder/variables/variables.data-00000-of-00001": 74093545,
+      "encoder/variables/variables.index": 2364,
+      "quantizer/saved_model.pb": 7615038,
+      "quantizer/variables/variables.data-00000-of-00001": 134582427,
+      "quantizer/variables/variables.index": 3850
+    },
+    "local": "ss",
+    "prefix": "https://huggingface.co/google/magenta-realtime/resolve/c05f8d6d608afd588469b7a8ef0929d5a1f8f6bb/savedmodels/ssv2_48k_stereo/",
+    "sha256": {
+      "encoder/saved_model.pb": "a4fe1523d8b5adb08026a3c27d6a49867b381f5c573a2da2a3932ddb969f8e1b",
+      "encoder/variables/variables.data-00000-of-00001": "c12908ce00f4cd54a3cdb4d80a9b3769d8cab6c861250b848995d751fd0f49a1",
+      "encoder/variables/variables.index": "25e26ebf744cbec4bd38add971e790e88dee48c02258a0c42bdc6d7a56872634",
+      "quantizer/saved_model.pb": "0535a6b450ae0a0fa690fdb7746bac4068420e32a64c575bd7cd01edb444d61c",
+      "quantizer/variables/variables.data-00000-of-00001": "f8358e8353cbec571200e8ff5a7b8e5f7bc547b0becbe8469bcd297e6369f8fd",
+      "quantizer/variables/variables.index": "24deb573f31a61d14ed35c321d6468f1bcce7cb5f4b67c928b2afbfa41851053"
+    }
+  }
+}

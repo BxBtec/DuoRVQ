@@ -1,0 +1,14 @@
+{
+  "above_one_point_all_three": false,
+  "artists": 62,
+  "bootstrap": 50000,
+  "directional_all_three": false,
+  "per_codec_confidence": 0.9833333333333333,
+  "scope": "external only",
+  "seed": 20261220,
+  "statuses": {
+    "ec": "above 1%",
+    "mn": "above 1%",
+    "ss": "reversal"
+  }
+}

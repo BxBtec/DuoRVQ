@@ -1,0 +1,8 @@
+# Keep the exact bytes verified by SHA256SUMS, including original catalogue CSVs.
+* -text
+*.pdf binary
+*.py linguist-language=Python
+publicacion/resultados/** linguist-generated
+publicacion/output/** linguist-generated
+pareto/results/** linguist-generated
+index.html linguist-generated

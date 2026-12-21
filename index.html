@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="DuoRVQ EC6X · Comparación reproducible de archivos, tiempos de decodificación y pesos frente al LM oficial de EnCodec.">
+<title>DuoRVQ · EC6X / Meta EnCodec</title>
+<style>:root{--ink:#161c1b;--soft:#59625f;--muted:#67706d;--line:#ced2ca;--paper:#f9f9f5;--accent:#c2431b;--signal:#e75723;--fog:#eef0ea;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace;
+font:16px/1.45 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums;color-scheme:light}
+*{box-sizing:border-box}body,p,h1,h2,h3,figure,dl,dd{margin:0}body{overflow-wrap:break-word}
+button,a,select,input{color:inherit;font:inherit;cursor:pointer;accent-color:var(--accent)}
+select,button{border:0;border-radius:0;background:none;padding:0}a{text-decoration:none}
+a,button,select{transition:color .18s,background-color .18s}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+a:hover,button:hover,select:hover,summary:hover{color:var(--accent)}
+.wrap{width:min(90%,1240px);margin-inline:auto}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+header{border-bottom:1px solid var(--line)}
+.mast,.brand,nav,.lang,.git,.kicker,.filters,.drop,.key,.section-tag,.scrub,.plot-head,.download,.recipe,#links,footer .wrap{display:flex;align-items:center}
+.mast{height:72px;gap:32px}
+.brand{gap:9px;margin-right:auto;font-weight:740;letter-spacing:-1.25px;font-size:24px}
+.brand svg{color:var(--signal);width:36px}
+nav{gap:30px}.mast nav,.git{font-size:14px;font-weight:530}
+.git{gap:6px;padding-left:22px;border-left:1px solid var(--line)}
+.lang{gap:8px;color:var(--soft);font:12px/1 var(--mono)}
+.lang button{min-height:40px;min-width:23px}
+.lang span{border-left:1px solid var(--line);height:12px}
+.lang [aria-pressed=true]{color:var(--ink);font-weight:720}
+.hero{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:5%;align-items:center;padding:clamp(42px,5.2vw,78px) 0 clamp(38px,4.3vw,64px)}
+.kicker,.section-tag,.signal figcaption,.select>span:first-child,.chart-head,.matrix .th,.track small,.plot-head strong,footer{font:500 11.5px/1.4 var(--mono);letter-spacing:1.1px;text-transform:uppercase}
+.kicker{color:var(--soft);gap:12px}.kicker b{color:var(--accent);font-weight:700}.kicker i{width:26px;height:1px;background:var(--line)}
+h1{font-size:clamp(53px,5.3vw,82px);line-height:1.06;font-weight:600;letter-spacing:-.062em;margin:15px 0 17px}
+h1 span{font-weight:400;letter-spacing:-.053em;color:#6b7370}
+#standfirst{max-width:585px;font-size:clamp(17px,1.35vw,20px);line-height:1.45;letter-spacing:-.022em;color:#404946}
+.signal{position:relative;align-self:center;margin-top:12px}
+#signal{width:100%;display:block;height:clamp(100px,9.3vw,152px);overflow:visible}
+#signal .bar{transform-origin:50% 50%;animation:rise .56s cubic-bezier(.23,.67,.35,1) both;animation-delay:var(--delay)}
+.signal figcaption{color:var(--soft);margin-top:16px;letter-spacing:.45px;display:flex;justify-content:space-between;gap:8px;font-size:10px}
+.signal figcaption b{color:var(--accent);font-weight:600}
+#costs{border-top:2px solid var(--ink)}
+.controls,.intro,.reading,.track{display:flex;justify-content:space-between;align-items:center}
+.controls{gap:20px;padding:20px 0 22px}
+h2{letter-spacing:-.052em;font-size:clamp(30px,3.4vw,52px);font-weight:580;line-height:1.06}
+.controls h2{font-size:24px;letter-spacing:-.035em}
+.filters{gap:26px}.select{display:flex;flex-direction:column;gap:3px;min-width:0}
+.select>span:first-child{color:var(--soft);font-size:10px}
+.drop{position:relative}
+select{font-size:15px;font-weight:550;letter-spacing:-.012em;padding:4px 27px 4px 0;line-height:1.3;appearance:none;-webkit-appearance:none;max-width:100%}
+.drop:after{content:'';height:6px;width:6px;transform:translateY(-70%) rotate(45deg);border-bottom:1.6px solid;border-right:1.6px solid;position:absolute;right:3px;top:50%;pointer-events:none}
+.row{display:grid;grid-template-columns:20% 16% 16% 1fr 15%;align-items:center}
+.chart-head{border-top:1px solid var(--line);padding:12px 0;color:var(--soft);font-size:10px;letter-spacing:.65px}
+.chart-head>div:last-child,.saving{text-align:right}
+.key{gap:5px}.key:before{content:'';width:8px;height:8px;background:var(--ink)}
+.duo,.duoval{color:var(--accent)}.key.duo:before{background:var(--signal)}
+.head-ruler{font-size:10px;letter-spacing:.5px}
+.metric{border-top:1px solid var(--line);min-height:92px;padding:15px 0}
+.metric b{font-weight:590;letter-spacing:-.03em;font-size:19px}
+.metric small{display:block;margin-top:5px;color:var(--soft);font-size:12px;line-height:1.35}
+.value,.saving{font-size:clamp(24px,2.1vw,32px);line-height:1.1;font-weight:520;letter-spacing:-.04em;white-space:nowrap}
+.value span{font-size:.49em;letter-spacing:0;color:inherit;font-weight:450}
+.duoval,.saving{font-weight:620}
+.value em{display:none}.saving{font-size:clamp(25px,2.6vw,40px);letter-spacing:-.048em}
+.saving.loss{color:var(--accent)}
+.saving span{font-size:.7em}
+.bars{display:grid;gap:6px;position:relative;padding:5px 0;background-image:linear-gradient(90deg,#dce0d8 1px,transparent 1px);background-size:25% 100%;border-right:1px solid #dce0d8}
+.bars i{display:block;height:10px;width:var(--w);background-color:var(--ink);transform-origin:left;animation:fillbar .5s cubic-bezier(.15,.8,.25,1) both}
+.bars i+i{background-color:var(--signal);animation-delay:.07s}
+.metric .missing{font-size:15px;color:var(--soft);grid-column:2/-1;text-align:right}
+.reading{justify-content:flex-start;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);background:var(--fog);padding:21px 24px;gap:24px}
+#score{font-weight:570;color:var(--accent);font-size:40px;line-height:1;letter-spacing:-.07em;white-space:nowrap}
+.reading strong{font-weight:610;font-size:17px;letter-spacing:-.02em}
+.reading p,.foot,.intro p,details p{color:var(--soft);font-size:14px;line-height:1.52}
+.reading p{margin-top:3px;max-width:780px}
+#reveal{margin-left:auto;white-space:nowrap;font-size:13px;color:var(--ink);border-bottom:1px solid var(--ink)}
+#reveal:hover{color:var(--accent);border-color:currentColor}
+#library,#account,#inspect,#method{padding-top:76px}
+.section-tag{gap:14px;color:var(--soft)}
+.section-tag span:first-child{color:var(--accent)}.section-tag:after{content:'';height:1px;background:var(--line);flex:1}
+.intro{align-items:start;gap:6%;padding:27px 0 29px}
+.intro h2{width:48%}.intro p{width:45%;font-size:16px;max-width:520px}
+.matrix .tr,.budget{display:grid;gap:8px;align-items:center;min-height:64px;border-bottom:1px solid var(--line);text-align:right;padding:6px 12px;width:100%}
+.matrix .tr{grid-template-columns:1.7fr .65fr 1fr 1fr 1.32fr 1fr}
+.matrix .th,.budget.th{font-size:11px;min-height:38px;color:var(--soft);font-weight:480;border-top:1px solid var(--ink);letter-spacing:.42px}
+.matrix .tr>:first-child,.budget>:first-child{text-align:left}
+.matrix button.tr,.budget{font-size:16px;font-weight:480}
+.matrix button.tr>:first-child,.budget>:first-child{font-weight:570}
+.matrix button.tr:hover,.budget:hover{background:var(--fog)}
+.matrix .tr[aria-pressed=true],.budget[aria-pressed=true]{background:#efeee6;box-shadow:inset 3px 0 var(--signal)}
+.matrix .tr[aria-pressed=true]>:first-child,.budget[aria-pressed=true]>:first-child{color:var(--accent)}
+.matrix .tr b{font-weight:630}
+.tr i,.budget i{font-style:normal}
+.foot{padding-top:14px;max-width:960px}
+.plot-head{justify-content:space-between;gap:12px;border-top:1px solid var(--ink);padding:18px 0 12px}
+.plot-head strong{font-size:12px;letter-spacing:.22px}
+.download{gap:7px;font-size:14px;font-weight:540}
+.plot{position:relative}
+#plot{display:block;width:100%;height:276px;touch-action:pan-y;cursor:crosshair;overflow:visible}
+#plot text{font-family:var(--mono);fill:var(--muted);font-size:11px}
+#plot .hot{fill:var(--accent);font-size:12px;font-weight:600}
+.scrub{gap:12px;padding:0 0 12px}
+.scrub button{font-size:21px;width:36px;height:38px}
+.scrub input{width:100%;margin:0;flex:1}
+.track{align-items:start;border-top:1px solid var(--line);padding-top:20px;gap:18px}
+.track div{display:grid;gap:4px;min-width:0}
+.track small{font-size:10px;letter-spacing:.45px;color:var(--soft)}
+.track b{font-size:22px;letter-spacing:-.04em;line-height:1.15;font-weight:550}
+.track .id{font:500 15px/1.75 var(--mono);letter-spacing:-.3px}
+.track span{font-size:13px;color:var(--soft)}
+.budget{grid-template-columns:1.9fr 1fr 1fr 1fr}
+.budget.th{font:500 11px/1.35 var(--mono);text-transform:uppercase}
+.budget small{display:block;font-size:12px;color:var(--soft);font-weight:430}
+details{border-top:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--ink)}
+summary{cursor:pointer;display:flex;justify-content:space-between;gap:30px;font-size:19px;letter-spacing:-.03em;font-weight:550;list-style:none;padding:20px 0}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:24px;font-weight:370;line-height:1}details[open] summary:after{content:'−'}
+details p{font-size:16px;max-width:84ch;margin:0 0 24px}
+.recipe{gap:24px;padding:18px 22px;background:var(--ink);color:#fff;margin-top:24px}
+.recipe span,.recipe button{font-size:13px}.recipe code{font:14px/1.5 var(--mono);color:#ffc3a9;overflow-wrap:anywhere}.recipe button{margin-left:auto;color:white;padding:5px 0;border-bottom:1px solid currentColor}
+#links{gap:28px;flex-wrap:wrap;margin:24px 0 72px}
+#links a{border-bottom:1px solid var(--line);font-size:14px}
+#links a:after{content:' ↗';color:var(--accent)}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:10px}
+footer .wrap{min-height:70px;gap:32px;justify-content:space-between}
+@keyframes rise{0%{transform:scaleY(.07)}100%{transform:scaleY(1)}}
+@keyframes fillbar{0%{transform:scaleX(.05)}100%{transform:scaleX(1)}}
+@media (max-width:1090px){
+.key span{display:none}.filters{gap:20px}.hero{gap:3%}.signal figcaption{font-size:9px}
+.reading{gap:18px;padding:18px 16px}
+#reveal{white-space:normal;min-width:105px;text-align:right;border:0}
+.metric b{font-size:17px}.metric small{font-size:11px}
+}
+@media(max-width:850px){
+.wrap{width:92%}.mast{gap:20px}nav{gap:18px}h1{font-size:5.75vw}
+.hero{grid-template-columns:1.25fr 1fr}.signal figcaption{flex-wrap:wrap;gap:3px}
+.controls{display:block}.controls h2{display:none}.filters{justify-content:space-between}
+.row{grid-template-columns:24% 18.5% 18.5% 1fr 16%}.value,.saving{font-size:22px}
+.head-ruler{font-size:9px}.matrix button.tr,.budget{font-size:14px}
+#reveal{display:none}.track b{font-size:19px}.track .id{font-size:13px}
+.matrix .tr,.budget{padding-inline:8px}
+}
+@media(max-width:680px){
+.wrap{width:calc(100% - 38px)}.mast{height:59px;gap:17px}.mast nav{display:none}
+.brand{font-size:21px;gap:6px}.brand svg{width:30px}
+.lang{gap:5px}.git{padding-left:15px;font-size:13px;gap:4px}
+.hero{display:block;padding:35px 0 24px}
+h1{font-size:clamp(37px,10.3vw,60px);margin:11px 0 13px}.kicker{font-size:10px}
+#standfirst{font-size:16px}.signal{margin-top:20px}#signal{height:68px}
+.signal figcaption{flex-wrap:nowrap;gap:8px;font-size:8.8px;margin-top:8px;letter-spacing:.1px}
+.controls{padding:14px 0 15px}.filters{display:grid;grid-template-columns:1fr 1.75fr;gap:10px 22px}
+.select:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:7px;flex-direction:row;align-items:center;justify-content:space-between}
+.select:first-child .drop{min-width:0}
+select{font-size:14px;width:100%;padding:4px 19px 4px 0}.select:first-child select{text-align:right}
+.select>span:first-child{font-size:9px}.select:first-child>span:first-child{margin-right:14px}
+.row{grid-template-columns:1fr 1fr .88fr;gap:0 7px}.chart-head{display:none}
+.metric{padding:16px 0 15px;grid-template-rows:auto auto auto;min-height:0}
+.metric>div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:11px}
+.metric b{font-size:17px;line-height:1.15}.metric small{margin:0;text-align:right;font-size:11.5px}
+.value{font-size:clamp(18px,5.45vw,26px);align-self:end}
+.value em{display:block;font:500 9px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.35px}
+.saving{grid-area:2/3;align-self:end;font-size:clamp(22px,6.1vw,30px);text-align:right}
+.bars{grid-row:3;grid-column:1/-1;gap:3px;padding:0;margin-top:11px}.bars i{height:4px}
+.metric .missing{grid-area:2/1/3/-1;text-align:left;font-size:13px}
+.reading{display:block;padding:16px}#score{font-size:24px;display:inline;float:left;margin:1px 11px 6px 0}
+.reading strong{font-size:16px;line-height:1.15}.reading p{font-size:13px;margin-top:7px;clear:both}
+#library,#account,#inspect,#method{padding-top:49px}
+.section-tag{font-size:10px}
+.intro{display:block;padding:19px 0 21px}.intro h2,.intro p{width:100%}.intro p{font-size:15px;margin-top:13px}
+.matrix .tr{grid-template-columns:1.65fr .6fr .85fr .85fr;gap:4px;padding:10px 6px}
+.matrix .tr>:nth-child(3),.matrix .tr>:nth-child(4){display:none}
+.matrix .tr b,.matrix .tr i{font-size:13px}.matrix .tr.th,.budget.th{font-size:9px}
+.matrix .tr i,.matrix button.tr,.budget{font-size:13px;word-break:normal}
+.foot{font-size:13px}
+.budget{grid-template-columns:1.4fr 1fr 1fr .85fr;gap:5px;padding:11px 4px 11px 8px}
+.budget small{font-size:10.5px}.budget>:not(:first-child){font-size:12px}
+.budget.th>:not(:first-child){font-size:9px}.budget i{display:block}
+#plot{height:208px}.plot-head strong{font-size:11px}
+.track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.track b{font-size:20px}.track .id{font-size:13px}
+.track span{font-size:12px}.download{font-size:13px}
+summary{font-size:17px}details p{font-size:15px}
+.recipe{display:grid;grid-template-columns:1fr 46px;gap:10px;padding:15px 14px}.recipe span{grid-column:1/-1}.recipe code{font-size:12px}.recipe button{font-size:12px}
+#links{gap:16px 20px;margin-bottom:40px}footer .wrap{gap:10px;min-height:62px}footer .wrap>:nth-child(2){display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact;animation:none!important}
+@page{size:A4;margin:13mm}body{background:#fff}.wrap{width:100%}.mast{height:48px}
+nav,.git,.lang,#reveal,.scrub,.download,.recipe button,#links,footer{display:none}
+.hero{padding:22px 0}h1{font-size:43px}.metric{min-height:75px}.controls{padding-block:13px}
+.controls h2{display:none}.filters{width:100%;justify-content:space-between}
+#library,#account,#inspect,#method{padding-top:27px;break-inside:avoid}
+.intro{padding:12px 0}.intro h2{font-size:30px}.intro p,.foot{font-size:12px}
+#inspect,#method{break-before:page}#plot{height:220px}.reading{padding:12px}.reading p{font-size:12px}
+.matrix .tr,.budget{min-height:36px;font-size:13px!important}
+details{break-inside:avoid}summary{font-size:16px;padding:9px 0}details p{font-size:12px;margin-bottom:12px}
+}
+
+@media(min-width:851px) and (max-height:850px){
+.mast{height:60px}.hero{padding:32px 0 31px}.controls{padding:13px 0 15px}
+#signal{height:105px}.metric{min-height:79px;padding:11px 0}
+.reading{padding:16px 20px}h1{margin:10px 0 12px}#standfirst{font-size:17px}
+}
+@media(max-width:680px){.budget b{white-space:nowrap}.budget{grid-template-columns:1.5fr .9fr .9fr minmax(68px,1fr)}.budget b{font-size:11.5px}.value em{font-size:10px}}
+@media(max-width:360px){.wrap{width:calc(100% - 28px)}.budget{gap:3px}.budget>:first-child{overflow-wrap:anywhere}.value,.saving{font-size:18px}.matrix button.tr,.matrix .tr b,.matrix .tr i{font-size:12px}.track .id{font-size:12px}}
+</style>
+</head>
+<body>
+<noscript>Activá JavaScript para explorar las mediciones locales. See pareto/ and publicacion/resultados/ec6x/ for the underlying data.</noscript>
+<header><div class="wrap mast">
+<a href="#top" class="brand" aria-label="DuoRVQ">
+<svg viewBox="0 0 45 32" width="41" height="31" aria-hidden="true"><path d="M3 11v10m6-15v20M15 2v28M21 7v18M27 2v28M33 6v20M39 11v10" stroke="currentColor" stroke-width="4.4"/></svg>
+DuoRVQ</a>
+<nav aria-label="Secciones"><a href="#costs" data-i="compare"></a><a href="#library" data-i="library"></a><a href="#method" data-i="method"></a></nav>
+<div class="lang" role="group" aria-label="Idioma / Language"><button id="es" lang="es" aria-pressed="true">ES</button><span></span><button id="en" lang="en" aria-pressed="false">EN</button></div>
+<a class="git" href="https://github.com/BxBtec/DuoRVQ" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span>GitHub</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+</div></header>
+<main id="top" class="wrap">
+<section class="hero" aria-labelledby="heading">
+<div class="lead"><div class="kicker"><b>EC6X</b><i></i> <span data-i="test"></span></div>
+<h1 id="heading">DuoRVQ <span>vs. Meta</span></h1><p id="standfirst"></p></div>
+<figure class="signal"><svg viewBox="0 0 460 120" id="signal" preserveAspectRatio="none" aria-hidden="true"></svg><figcaption id="signal-caption"></figcaption></figure>
+</section>
+<section id="costs" aria-labelledby="costtitle">
+<div class="controls">
+<h2 id="costtitle" data-i="compare"></h2>
+<div class="filters">
+<label class="select"><span data-i="set"></span><span class="drop"><select id="set"></select></span></label>
+<label class="select"><span data-i="clock"></span><span class="drop"><select id="clock"></select></span></label>
+<label class="select"><span data-i="weight"></span><span class="drop"><select id="weight"></select></span></label>
+</div></div>
+<div class="chart-head row"><div data-i="dimension"></div><div class="key meta">Meta <span>EnCodec LM</span></div><div class="key duo">DuoRVQ <span>EC6X</span></div><div class="head-ruler" data-i="scale"></div><div data-i="reduction"></div></div>
+<div id="metrics"></div>
+<div class="reading"><div id="score" aria-hidden="true"></div><div aria-live="polite"><strong id="verdict"></strong><p id="scope"></p></div><a id="reveal" href="#account"></a></div>
+</section>
+<section id="library" aria-labelledby="lib-title">
+<div class="section-tag"><span>01</span><span data-i="library"></span></div>
+<div class="intro"><h2 id="lib-title" data-i="libtitle"></h2><p id="lib-note"></p></div>
+<div class="matrix" id="matrix"></div>
+<p class="foot" id="ci-note"></p>
+</section>
+<section id="inspect" aria-labelledby="bytrack">
+<div class="section-tag"><span>02</span><span data-i="files"></span></div>
+<div class="intro"><h2 id="bytrack" data-i="inspect"></h2><p id="chart-note"></p></div>
+<div class="plot-head"><strong id="plot-set"></strong><button class="download" id="csv"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4"/></svg><span data-i="download"></span></button></div>
+<div class="plot"><svg id="plot" role="img" aria-labelledby="chart-note"></svg></div>
+<div class="scrub"><button id="prev" aria-label="Anterior">←</button><input id="rank" type="range" min="1" value="1" aria-label="Pista"><button id="next" aria-label="Siguiente">→</button></div>
+<div class="track" id="track" aria-live="polite"></div>
+</section>
+<section id="account" aria-labelledby="weight-title">
+<div class="section-tag"><span>03</span><span data-i="account"></span></div>
+<div class="intro"><h2 id="weight-title" data-i="weighttitle"></h2><p data-i="weighttext"></p></div>
+<div id="budgets"></div><p class="foot" data-i="modelnote"></p>
+</section>
+<section id="method" aria-labelledby="method-title">
+<div class="section-tag"><span>04</span><span data-i="method"></span></div>
+<div class="intro"><h2 id="method-title" data-i="methodtitle"></h2><p data-i="methodlead"></p></div>
+<div id="notes"></div>
+<div class="recipe"><span data-i="verify"></span><code id="command">make verify audit</code><button id="copy" data-i="copy"></button></div>
+<div id="links"><a href="publicacion/output/pdf/within-frame.pdf" data-i="paper"></a><a href="publicacion/output/pdf/supplement.pdf" data-i="supplement"></a><a href="pareto/protocol.md" data-i="protocol"></a><a href="REPRODUCE.md" data-i="steps"></a></div>
+</section>
+</main>
+<footer><div class="wrap"><span>DuoRVQ · EC6X</span><span data-i="offline"></span><a href="#top" data-i="top"></a></div></footer>
+<script type="application/json" id="evidence">{"chip":"Apple M5 Max","control":[{"artists":"12","mean_bytes":"94050.109375","playback_median_s":"37.280172500000006","predictor_bytes":"35981157","profile":"LM"},{"artists":"12","mean_bytes":"93781.2890625","playback_median_s":"12.5069485","predictor_bytes":"4297982","profile":"meta8"},{"artists":"12","mean_bytes":"82138.9609375","playback_median_s":"15.453157500000001","predictor_bytes":"9264154","profile":"EC6P"}],"historical":{"bytes":{"ec6x_median":76080.5,"ec6x_sum":936856,"gain":15.600383415133367,"lm_median":93345.0,"lm_sum":1110024,"losses":0,"max":27.337399356266733,"median":14.69837903716202,"min":9.34185615699367,"n":12,"ties":0,"wins":12},"cpu":{"ec6x_median":21.3425815,"ec6x_sum":256.44531,"gain":42.443144468895106,"lm_median":37.280172500000006,"lm_sum":445.551286,"losses":0,"max":43.397585419197796,"median":42.76127448585061,"min":38.92372927204146,"n":12,"ties":0,"wins":12}},"models":{"ec6x_bytes":20568304,"ec6x_experts":[{"bytes":14783260,"key":"final_ec320c","numel":14533376,"sha256":"f11342332a6e7f90cffa63686ed02ba90ea16090c83b9ea71f3c2e2dac143e83"},{"bytes":5785022,"key":"final_joint","numel":5368440,"sha256":"e59857037c94f9058f9b3e0c8ae85201ba821064e1b13233eb8322dc4316c39f"}],"ec6x_header_bytes":22,"ec6x_parameters":19901816,"lm_bytes":35981157,"lm_four_fp32_bytes":16226784,"lm_four_parameters":4056696,"lm_heads":16,"lm_parameters":8986584,"shared_bytes":76337089,"used_heads":4},"records":[{"artist":"artist_000014","ec6x_bytes":97634,"group":"track_0075313","id":"track_0075313","lm_bytes":106954,"panel":"replica"},{"artist":"artist_000087","ec6x_bytes":77077,"group":"track_0715781","id":"track_0715781","lm_bytes":91022,"panel":"replica"},{"artist":"artist_000441","ec6x_bytes":86734,"group":"track_0002966","id":"track_0002966","lm_bytes":97727,"panel":"replica"},{"artist":"artist_000573","ec6x_bytes":82732,"group":"track_0003933","id":"track_0003933","lm_bytes":94132,"panel":"replica"},{"artist":"artist_000822","ec6x_bytes":67172,"group":"track_0038005","id":"track_0038005","lm_bytes":82357,"panel":"replica"},{"artist":"artist_000937","ec6x_bytes":83477,"group":"track_0007360","id":"track_0007360","lm_bytes":97714,"panel":"replica"},{"artist":"artist_001873","ec6x_bytes":85206,"group":"track_0013284","id":"track_0013284","lm_bytes":96558,"panel":"replica"},{"artist":"artist_002097","ec6x_bytes":68107,"group":"track_0014458","id":"track_0014458","lm_bytes":83407,"panel":"replica"},{"artist":"artist_003370","ec6x_bytes":66518,"group":"track_0423116","id":"track_0423116","lm_bytes":83600,"panel":"replica"},{"artist":"artist_003881","ec6x_bytes":98264,"group":"track_0262926","id":"track_0262926","lm_bytes":106818,"panel":"replica"},{"artist":"artist_003944","ec6x_bytes":74032,"group":"track_0399202","id":"track_0399202","lm_bytes":91159,"panel":"replica"},{"artist":"artist_004505","ec6x_bytes":89470,"group":"track_0147074","id":"track_0147074","lm_bytes":99726,"panel":"replica"},{"artist":"artist_004934","ec6x_bytes":81098,"group":"track_0400862","id":"track_0400862","lm_bytes":100630,"panel":"replica"},{"artist":"artist_005708","ec6x_bytes":95582,"group":"track_0084117","id":"track_0084117","lm_bytes":104895,"panel":"replica"},{"artist":"artist_006021","ec6x_bytes":68430,"group":"track_0047570","id":"track_0047570","lm_bytes":89371,"panel":"replica"},{"artist":"artist_007294","ec6x_bytes":76207,"group":"track_0237098","id":"track_0237098","lm_bytes":105234,"panel":"replica"},{"artist":"artist_007304","ec6x_bytes":91249,"group":"track_0078179","id":"track_0078179","lm_bytes":100933,"panel":"replica"},{"artist":"artist_007338","ec6x_bytes":81606,"group":"track_0094700","id":"track_0094700","lm_bytes":94484,"panel":"replica"},{"artist":"artist_007461","ec6x_bytes":98669,"group":"track_0429358","id":"track_0429358","lm_bytes":107576,"panel":"replica"},{"artist":"artist_008021","ec6x_bytes":77061,"group":"track_0129962","id":"track_0129962","lm_bytes":90256,"panel":"replica"},{"artist":"artist_336419","ec6x_bytes":93844,"group":"track_0084498","id":"track_0084498","lm_bytes":102648,"panel":"replica"},{"artist":"artist_336818","ec6x_bytes":88449,"group":"track_0099807","id":"track_0099807","lm_bytes":98905,"panel":"replica"},{"artist":"artist_336820","ec6x_bytes":91322,"group":"track_0345618","id":"track_0345618","lm_bytes":101148,"panel":"replica"},{"artist":"artist_337210","ec6x_bytes":62996,"group":"track_0106029","id":"track_0106029","lm_bytes":82999,"panel":"replica"},{"artist":"artist_337786","ec6x_bytes":85336,"group":"track_0242611","id":"track_0242611","lm_bytes":100088,"panel":"replica"},{"artist":"artist_337893","ec6x_bytes":64106,"group":"track_0127622","id":"track_0127622","lm_bytes":91347,"panel":"replica"},{"artist":"artist_338280","ec6x_bytes":87852,"group":"track_0137433","id":"track_0137433","lm_bytes":98133,"panel":"replica"},{"artist":"artist_339527","ec6x_bytes":88018,"group":"track_0902226","id":"track_0902226","lm_bytes":99167,"panel":"replica"},{"artist":"artist_339744","ec6x_bytes":84026,"group":"track_0349035","id":"track_0349035","lm_bytes":94978,"panel":"replica"},{"artist":"artist_339778","ec6x_bytes":93641,"group":"track_1365359","id":"track_1365359","lm_bytes":104437,"panel":"replica"},{"artist":"artist_340435","ec6x_bytes":87816,"group":"track_0249988","id":"track_0249988","lm_bytes":97797,"panel":"replica"},{"artist":"artist_340444","ec6x_bytes":72841,"group":"track_1089822","id":"track_1089822","lm_bytes":86980,"panel":"replica"},{"artist":"artist_340660","ec6x_bytes":82041,"group":"track_0190670","id":"track_0190670","lm_bytes":92212,"panel":"replica"},{"artist":"artist_340663","ec6x_bytes":90761,"group":"track_0302745","id":"track_0302745","lm_bytes":101364,"panel":"replica"},{"artist":"artist_341332","ec6x_bytes":85537,"group":"track_0322126","id":"track_0322126","lm_bytes":96781,"panel":"replica"},{"artist":"artist_342618","ec6x_bytes":80203,"group":"track_0391307","id":"track_0391307","lm_bytes":90827,"panel":"replica"},{"artist":"artist_342815","ec6x_bytes":76550,"group":"track_0261635","id":"track_0261635","lm_bytes":93932,"panel":"replica"},{"artist":"artist_346808","ec6x_bytes":62879,"group":"track_0280157","id":"track_0280157","lm_bytes":78816,"panel":"replica"},{"artist":"artist_348047","ec6x_bytes":94940,"group":"track_0381100","id":"track_0381100","lm_bytes":107726,"panel":"replica"},{"artist":"artist_348206","ec6x_bytes":78247,"group":"track_0299374","id":"track_0299374","lm_bytes":92477,"panel":"replica"},{"artist":"artist_348738","ec6x_bytes":81339,"group":"track_0311276","id":"track_0311276","lm_bytes":95667,"panel":"replica"},{"artist":"artist_348914","ec6x_bytes":86470,"group":"track_0330907","id":"track_0330907","lm_bytes":97735,"panel":"replica"},{"artist":"artist_349041","ec6x_bytes":81263,"group":"track_1287939","id":"track_1287939","lm_bytes":93248,"panel":"replica"},{"artist":"artist_349194","ec6x_bytes":79748,"group":"track_0319212","id":"track_0319212","lm_bytes":93229,"panel":"replica"},{"artist":"artist_349335","ec6x_bytes":91240,"group":"track_0319749","id":"track_0319749","lm_bytes":103469,"panel":"replica"},{"artist":"artist_349427","ec6x_bytes":96535,"group":"track_0314090","id":"track_0314090","lm_bytes":106060,"panel":"replica"},{"artist":"artist_350065","ec6x_bytes":85279,"group":"track_0339101","id":"track_0339101","lm_bytes":98236,"panel":"replica"},{"artist":"artist_351108","ec6x_bytes":99129,"group":"track_0363234","id":"track_0363234","lm_bytes":106490,"panel":"replica"},{"artist":"artist_351202","ec6x_bytes":98812,"group":"track_1223282","id":"track_1223282","lm_bytes":107512,"panel":"replica"},{"artist":"artist_351312","ec6x_bytes":62826,"group":"track_0369457","id":"track_0369457","lm_bytes":83518,"panel":"replica"},{"artist":"artist_351380","ec6x_bytes":80022,"group":"track_1339347","id":"track_1339347","lm_bytes":92790,"panel":"replica"},{"artist":"artist_351811","ec6x_bytes":88471,"group":"track_0381707","id":"track_0381707","lm_bytes":99341,"panel":"replica"},{"artist":"artist_352428","ec6x_bytes":66600,"group":"track_1131175","id":"track_1131175","lm_bytes":84249,"panel":"replica"},{"artist":"artist_352713","ec6x_bytes":87732,"group":"track_0405665","id":"track_0405665","lm_bytes":100214,"panel":"replica"},{"artist":"artist_352880","ec6x_bytes":79729,"group":"track_0409700","id":"track_0409700","lm_bytes":96308,"panel":"replica"},{"artist":"artist_353096","ec6x_bytes":99424,"group":"track_0415498","id":"track_0415498","lm_bytes":109079,"panel":"replica"},{"artist":"artist_353215","ec6x_bytes":96819,"group":"track_0434876","id":"track_0434876","lm_bytes":106305,"panel":"replica"},{"artist":"artist_354408","ec6x_bytes":81908,"group":"track_0449862","id":"track_0449862","lm_bytes":94909,"panel":"replica"},{"artist":"artist_354465","ec6x_bytes":87249,"group":"track_0451220","id":"track_0451220","lm_bytes":97781,"panel":"replica"},{"artist":"artist_354817","ec6x_bytes":82632,"group":"track_1131614","id":"track_1131614","lm_bytes":95538,"panel":"replica"},{"artist":"artist_354902","ec6x_bytes":70581,"group":"track_1119549","id":"track_1119549","lm_bytes":87998,"panel":"replica"},{"artist":"artist_355752","ec6x_bytes":91440,"group":"track_0484381","id":"track_0484381","lm_bytes":103296,"panel":"replica"},{"artist":"artist_356265","ec6x_bytes":62144,"group":"track_1003665","id":"track_1003665","lm_bytes":79680,"panel":"replica"},{"artist":"artist_358416","ec6x_bytes":96364,"group":"track_1065247","id":"track_1065247","lm_bytes":105375,"panel":"replica"},{"artist":"artist_360275","ec6x_bytes":70341,"group":"track_1115400","id":"track_1115400","lm_bytes":86278,"panel":"replica"},{"artist":"artist_361257","ec6x_bytes":87018,"group":"track_1041938","id":"track_1041938","lm_bytes":98375,"panel":"replica"},{"artist":"artist_362473","ec6x_bytes":74780,"group":"track_1169518","id":"track_1169518","lm_bytes":86991,"panel":"replica"},{"artist":"artist_363557","ec6x_bytes":74086,"group":"track_1113505","id":"track_1113505","lm_bytes":88601,"panel":"replica"},{"artist":"artist_365317","ec6x_bytes":90870,"group":"track_1131366","id":"track_1131366","lm_bytes":100795,"panel":"replica"},{"artist":"artist_366701","ec6x_bytes":61570,"group":"track_0731423","id":"track_0731423","lm_bytes":78406,"panel":"replica"},{"artist":"artist_368575","ec6x_bytes":102537,"group":"track_0886650","id":"track_0886650","lm_bytes":109466,"panel":"replica"},{"artist":"artist_368975","ec6x_bytes":71636,"group":"track_1171145","id":"track_1171145","lm_bytes":84719,"panel":"replica"},{"artist":"artist_370946","ec6x_bytes":95743,"group":"track_0838395","id":"track_0838395","lm_bytes":104893,"panel":"replica"},{"artist":"artist_373915","ec6x_bytes":78353,"group":"track_1079095","id":"track_1079095","lm_bytes":90346,"panel":"replica"},{"artist":"artist_375935","ec6x_bytes":57903,"group":"track_0895956","id":"track_0895956","lm_bytes":77595,"panel":"replica"},{"artist":"artist_377102","ec6x_bytes":78729,"group":"track_1012436","id":"track_1012436","lm_bytes":92268,"panel":"replica"},{"artist":"artist_377522","ec6x_bytes":72565,"group":"track_1079280","id":"track_1079280","lm_bytes":94906,"panel":"replica"},{"artist":"artist_423658","ec6x_bytes":80357,"group":"track_1085598","id":"track_1085598","lm_bytes":93862,"panel":"replica"},{"artist":"artist_423996","ec6x_bytes":72996,"group":"track_0969494","id":"track_0969494","lm_bytes":85905,"panel":"replica"},{"artist":"artist_424343","ec6x_bytes":90030,"group":"track_1165246","id":"track_1165246","lm_bytes":99950,"panel":"replica"},{"artist":"artist_424916","ec6x_bytes":82208,"group":"track_0962064","id":"track_0962064","lm_bytes":92597,"panel":"replica"},{"artist":"artist_426934","ec6x_bytes":91295,"group":"track_0985167","id":"track_0985167","lm_bytes":100865,"panel":"replica"},{"artist":"artist_427828","ec6x_bytes":85762,"group":"track_1124168","id":"track_1124168","lm_bytes":96401,"panel":"replica"},{"artist":"artist_430268","ec6x_bytes":75377,"group":"track_1222956","id":"track_1222956","lm_bytes":90125,"panel":"replica"},{"artist":"artist_430529","ec6x_bytes":92181,"group":"track_1077911","id":"track_1077911","lm_bytes":102947,"panel":"replica"},{"artist":"artist_432338","ec6x_bytes":86179,"group":"track_1320577","id":"track_1320577","lm_bytes":97640,"panel":"replica"},{"artist":"artist_433686","ec6x_bytes":89553,"group":"track_1032911","id":"track_1032911","lm_bytes":100832,"panel":"replica"},{"artist":"artist_434600","ec6x_bytes":78150,"group":"track_1045356","id":"track_1045356","lm_bytes":89599,"panel":"replica"},{"artist":"artist_435322","ec6x_bytes":86625,"group":"track_1046935","id":"track_1046935","lm_bytes":95757,"panel":"replica"},{"artist":"artist_436203","ec6x_bytes":97126,"group":"track_1052560","id":"track_1052560","lm_bytes":106385,"panel":"replica"},{"artist":"artist_437410","ec6x_bytes":89464,"group":"track_1134036","id":"track_1134036","lm_bytes":101957,"panel":"replica"},{"artist":"artist_442477","ec6x_bytes":58347,"group":"track_1324675","id":"track_1324675","lm_bytes":74620,"panel":"replica"},{"artist":"artist_443173","ec6x_bytes":81889,"group":"track_1117571","id":"track_1117571","lm_bytes":93117,"panel":"replica"},{"artist":"artist_443921","ec6x_bytes":89951,"group":"track_1126009","id":"track_1126009","lm_bytes":100930,"panel":"replica"},{"artist":"artist_444567","ec6x_bytes":95292,"group":"track_1134020","id":"track_1134020","lm_bytes":106748,"panel":"replica"},{"artist":"artist_452142","ec6x_bytes":83231,"group":"track_1258578","id":"track_1258578","lm_bytes":96119,"panel":"replica"},{"artist":"artist_454124","ec6x_bytes":55121,"group":"track_1166943","id":"track_1166943","lm_bytes":75175,"panel":"replica"},{"artist":"artist_455072","ec6x_bytes":91531,"group":"track_1159622","id":"track_1159622","lm_bytes":101433,"panel":"replica"},{"artist":"artist_457205","ec6x_bytes":79236,"group":"track_1176205","id":"track_1176205","lm_bytes":91777,"panel":"replica"},{"artist":"artist_457219","ec6x_bytes":88914,"group":"track_1203976","id":"track_1203976","lm_bytes":100232,"panel":"replica"},{"artist":"artist_457532","ec6x_bytes":100186,"group":"track_1209917","id":"track_1209917","lm_bytes":108304,"panel":"replica"},{"artist":"artist_458693","ec6x_bytes":86034,"group":"track_1181659","id":"track_1181659","lm_bytes":97805,"panel":"replica"},{"artist":"artist_463180","ec6x_bytes":67949,"group":"track_1205052","id":"track_1205052","lm_bytes":83503,"panel":"replica"},{"artist":"artist_468725","ec6x_bytes":87795,"group":"track_1221527","id":"track_1221527","lm_bytes":98855,"panel":"replica"},{"artist":"artist_471274","ec6x_bytes":82549,"group":"track_1358778","id":"track_1358778","lm_bytes":93431,"panel":"replica"},{"artist":"artist_472670","ec6x_bytes":77583,"group":"track_1236513","id":"track_1236513","lm_bytes":90377,"panel":"replica"},{"artist":"artist_474502","ec6x_bytes":87943,"group":"track_1241774","id":"track_1241774","lm_bytes":99167,"panel":"replica"},{"artist":"artist_479359","ec6x_bytes":62189,"group":"track_1268081","id":"track_1268081","lm_bytes":82331,"panel":"replica"},{"artist":"artist_480619","ec6x_bytes":66788,"group":"track_1268901","id":"track_1268901","lm_bytes":82836,"panel":"replica"},{"artist":"artist_482706","ec6x_bytes":75698,"group":"track_1281582","id":"track_1281582","lm_bytes":93269,"panel":"replica"},{"artist":"artist_484369","ec6x_bytes":79377,"group":"track_1287454","id":"track_1287454","lm_bytes":91637,"panel":"replica"},{"artist":"artist_484424","ec6x_bytes":82375,"group":"track_1288836","id":"track_1288836","lm_bytes":98817,"panel":"replica"},{"artist":"artist_486519","ec6x_bytes":86654,"group":"track_1308827","id":"track_1308827","lm_bytes":99164,"panel":"replica"},{"artist":"artist_486800","ec6x_bytes":91610,"group":"track_1310931","id":"track_1310931","lm_bytes":101423,"panel":"replica"},{"artist":"artist_487202","ec6x_bytes":92108,"group":"track_1315283","id":"track_1315283","lm_bytes":101670,"panel":"replica"},{"artist":"artist_487675","ec6x_bytes":90724,"group":"track_1413859","id":"track_1413859","lm_bytes":101305,"panel":"replica"},{"artist":"artist_488254","ec6x_bytes":94084,"group":"track_1327741","id":"track_1327741","lm_bytes":104017,"panel":"replica"},{"artist":"artist_489364","ec6x_bytes":95824,"group":"track_1340330","id":"track_1340330","lm_bytes":105242,"panel":"replica"},{"artist":"artist_490743","ec6x_bytes":76881,"group":"track_1352257","id":"track_1352257","lm_bytes":91086,"panel":"replica"},{"artist":"artist_490858","ec6x_bytes":88046,"group":"track_1353348","id":"track_1353348","lm_bytes":106417,"panel":"replica"},{"artist":"artist_492925","ec6x_bytes":77669,"group":"track_1372190","id":"track_1372190","lm_bytes":91338,"panel":"replica"},{"artist":"artist_493360","ec6x_bytes":94827,"group":"track_1377202","id":"track_1377202","lm_bytes":103436,"panel":"replica"},{"artist":"artist_494324","ec6x_bytes":55218,"group":"track_1388941","id":"track_1388941","lm_bytes":74340,"panel":"replica"},{"artist":"artist_494429","ec6x_bytes":100067,"group":"track_1393805","id":"track_1393805","lm_bytes":108506,"panel":"replica"},{"artist":"artist_496234","ec6x_bytes":69206,"group":"track_1411490","id":"track_1411490","lm_bytes":87098,"panel":"replica"},{"artist":"artist_496499","ec6x_bytes":78589,"group":"track_1414506","id":"track_1414506","lm_bytes":89966,"panel":"replica"},{"artist":"artist_497200","ec6x_bytes":91910,"group":"track_1420513","id":"track_1420513","lm_bytes":101456,"panel":"replica"},{"artist":"pn_10581","ec6x_bytes":78426,"group":"pn249","id":"pn249","lm_bytes":86648,"panel":"external"},{"artist":"pn_10678","ec6x_bytes":86376,"group":"pn239","id":"pn239","lm_bytes":97226,"panel":"external"},{"artist":"pn_10688","ec6x_bytes":68446,"group":"pn167","id":"pn167","lm_bytes":84062,"panel":"external"},{"artist":"pn_10692","ec6x_bytes":89109,"group":"pn194","id":"pn194","lm_bytes":99683,"panel":"external"},{"artist":"pn_10696","ec6x_bytes":91936,"group":"pn250","id":"pn250","lm_bytes":100305,"panel":"external"},{"artist":"pn_10702","ec6x_bytes":62898,"group":"pn228","id":"pn228","lm_bytes":77575,"panel":"external"},{"artist":"pn_10707","ec6x_bytes":81301,"group":"pn221","id":"pn221","lm_bytes":90211,"panel":"external"},{"artist":"pn_12690","ec6x_bytes":87914,"group":"pn234","id":"pn234","lm_bytes":101821,"panel":"external"},{"artist":"pn_12885","ec6x_bytes":77489,"group":"pn162","id":"pn162","lm_bytes":85126,"panel":"external"},{"artist":"pn_13634","ec6x_bytes":88189,"group":"pn169","id":"pn169","lm_bytes":98518,"panel":"external"},{"artist":"pn_14247","ec6x_bytes":92883,"group":"pn175B","id":"pn175B","lm_bytes":101621,"panel":"external"},{"artist":"pn_14550","ec6x_bytes":97543,"group":"pn218","id":"pn218","lm_bytes":106357,"panel":"external"},{"artist":"pn_14740","ec6x_bytes":86571,"group":"pn253","id":"pn253","lm_bytes":97130,"panel":"external"},{"artist":"pn_15044","ec6x_bytes":81348,"group":"pn209","id":"pn188","lm_bytes":94425,"panel":"external"},{"artist":"pn_15063","ec6x_bytes":73884,"group":"pn202","id":"pn186","lm_bytes":87439,"panel":"external"},{"artist":"pn_1508","ec6x_bytes":74931,"group":"pn101","id":"pn101","lm_bytes":90092,"panel":"external"},{"artist":"pn_15283","ec6x_bytes":84764,"group":"pn250","id":"pn187","lm_bytes":95744,"panel":"external"},{"artist":"pn_15467","ec6x_bytes":66054,"group":"pn192","id":"pn192","lm_bytes":80787,"panel":"external"},{"artist":"pn_16115","ec6x_bytes":86855,"group":"pn196","id":"pn196","lm_bytes":99198,"panel":"external"},{"artist":"pn_16555","ec6x_bytes":83583,"group":"pn202","id":"pn202","lm_bytes":95037,"panel":"external"},{"artist":"pn_16839","ec6x_bytes":99947,"group":"pn235","id":"pn235","lm_bytes":108891,"panel":"external"},{"artist":"pn_16922","ec6x_bytes":110237,"group":"pn208","id":"pn208","lm_bytes":116234,"panel":"external"},{"artist":"pn_17012","ec6x_bytes":89780,"group":"pn209","id":"pn209","lm_bytes":100509,"panel":"external"},{"artist":"pn_17042","ec6x_bytes":84913,"group":"pn210","id":"pn210","lm_bytes":96299,"panel":"external"},{"artist":"pn_17066","ec6x_bytes":97263,"group":"pn211","id":"pn211","lm_bytes":105957,"panel":"external"},{"artist":"pn_1719","ec6x_bytes":84503,"group":"pn093","id":"pn093","lm_bytes":97272,"panel":"external"},{"artist":"pn_1745","ec6x_bytes":67423,"group":"pn193","id":"pn193","lm_bytes":84873,"panel":"external"},{"artist":"pn_17705","ec6x_bytes":72366,"group":"pn222","id":"pn222","lm_bytes":85153,"panel":"external"},{"artist":"pn_17893","ec6x_bytes":92821,"group":"pn220","id":"pn220","lm_bytes":101413,"panel":"external"},{"artist":"pn_1811","ec6x_bytes":75699,"group":"pn080","id":"pn080","lm_bytes":86586,"panel":"external"},{"artist":"pn_18322","ec6x_bytes":78975,"group":"pn224","id":"pn224","lm_bytes":92382,"panel":"external"},{"artist":"pn_18858","ec6x_bytes":58176,"group":"pn230","id":"pn230","lm_bytes":76237,"panel":"external"},{"artist":"pn_1911","ec6x_bytes":71905,"group":"pn072","id":"pn072","lm_bytes":86585,"panel":"external"},{"artist":"pn_19215","ec6x_bytes":75865,"group":"pn233","id":"pn233","lm_bytes":90597,"panel":"external"},{"artist":"pn_19453","ec6x_bytes":93167,"group":"pn237","id":"pn237","lm_bytes":101775,"panel":"external"},{"artist":"pn_1989","ec6x_bytes":59345,"group":"pn068","id":"pn068","lm_bytes":94547,"panel":"external"},{"artist":"pn_20921","ec6x_bytes":103518,"group":"pn247","id":"pn247","lm_bytes":110476,"panel":"external"},{"artist":"pn_2100","ec6x_bytes":84404,"group":"pn106","id":"pn106","lm_bytes":100178,"panel":"external"},{"artist":"pn_2490","ec6x_bytes":95070,"group":"pn111","id":"pn111","lm_bytes":108420,"panel":"external"},{"artist":"pn_2809","ec6x_bytes":45216,"group":"pn102","id":"pn102","lm_bytes":65401,"panel":"external"},{"artist":"pn_3853","ec6x_bytes":86546,"group":"pn037","id":"pn037","lm_bytes":99122,"panel":"external"},{"artist":"pn_4324","ec6x_bytes":92774,"group":"pn129","id":"pn129","lm_bytes":101860,"panel":"external"},{"artist":"pn_4338","ec6x_bytes":98693,"group":"pn123","id":"pn034","lm_bytes":106751,"panel":"external"},{"artist":"pn_4529","ec6x_bytes":61315,"group":"pn164","id":"pn164","lm_bytes":73639,"panel":"external"},{"artist":"pn_4678","ec6x_bytes":62926,"group":"pn241","id":"pn241","lm_bytes":80419,"panel":"external"},{"artist":"pn_4683","ec6x_bytes":102236,"group":"pn197","id":"pn197","lm_bytes":108485,"panel":"external"},{"artist":"pn_4705","ec6x_bytes":98095,"group":"pn060","id":"pn060","lm_bytes":105276,"panel":"external"},{"artist":"pn_4787","ec6x_bytes":93957,"group":"pn058","id":"pn058","lm_bytes":104042,"panel":"external"},{"artist":"pn_4948","ec6x_bytes":88290,"group":"pn130","id":"pn070","lm_bytes":97371,"panel":"external"},{"artist":"pn_4976","ec6x_bytes":98147,"group":"pn130","id":"pn057","lm_bytes":105881,"panel":"external"},{"artist":"pn_5033","ec6x_bytes":77317,"group":"pn088","id":"pn088","lm_bytes":91012,"panel":"external"},{"artist":"pn_5134","ec6x_bytes":107377,"group":"pn130","id":"pn046","lm_bytes":113841,"panel":"external"},{"artist":"pn_5167","ec6x_bytes":83530,"group":"pn094","id":"pn094","lm_bytes":94348,"panel":"external"},{"artist":"pn_5204","ec6x_bytes":62806,"group":"pn051","id":"pn051","lm_bytes":84575,"panel":"external"},{"artist":"pn_5252","ec6x_bytes":96757,"group":"pn214","id":"pn214","lm_bytes":106192,"panel":"external"},{"artist":"pn_5262","ec6x_bytes":77869,"group":"pn175B","id":"pn114","lm_bytes":88234,"panel":"external"},{"artist":"pn_5416","ec6x_bytes":62475,"group":"pn204","id":"pn204","lm_bytes":74776,"panel":"external"},{"artist":"pn_5693","ec6x_bytes":85237,"group":"pn115","id":"pn115","lm_bytes":96719,"panel":"external"},{"artist":"pn_7213","ec6x_bytes":94378,"group":"pn212","id":"pn212","lm_bytes":104597,"panel":"external"},{"artist":"pn_7217","ec6x_bytes":84372,"group":"pn119","id":"pn119","lm_bytes":97491,"panel":"external"},{"artist":"pn_8201","ec6x_bytes":81108,"group":"pn123","id":"pn123","lm_bytes":95107,"panel":"external"},{"artist":"pn_9292","ec6x_bytes":92686,"group":"pn130","id":"pn130","lm_bytes":101846,"panel":"external"},{"artist":"bloc_aitanna77","ec6x_bytes":78658,"group":"or078","id":"or078","lm_bytes":90508,"panel":"transfer"},{"artist":"bloc_alex-franklin","ec6x_bytes":98536,"group":"or034","id":"or034","lm_bytes":107300,"panel":"transfer"},{"artist":"bloc_blkjk","ec6x_bytes":97236,"group":"or071","id":"or071","lm_bytes":105717,"panel":"transfer"},{"artist":"bloc_c-da-76er","ec6x_bytes":81690,"group":"or059","id":"or059","lm_bytes":96983,"panel":"transfer"},{"artist":"bloc_c-doc","ec6x_bytes":77203,"group":"or017","id":"or103","lm_bytes":90861,"panel":"transfer"},{"artist":"bloc_cheese","ec6x_bytes":103524,"group":"or003","id":"or080","lm_bytes":111497,"panel":"transfer"},{"artist":"bloc_cheese-n-pot-c","ec6x_bytes":100763,"group":"or003","id":"or022","lm_bytes":109471,"panel":"transfer"},{"artist":"bloc_christopher-alvarado-mnomized","ec6x_bytes":106948,"group":"or035","id":"or035","lm_bytes":113410,"panel":"transfer"},{"artist":"bloc_church-of-space-presents-nu-kids-off-the-block","ec6x_bytes":113073,"group":"or003","id":"or046","lm_bytes":118934,"panel":"transfer"},{"artist":"bloc_cloudwarmer","ec6x_bytes":81649,"group":"or004","id":"or004","lm_bytes":93762,"panel":"transfer"},{"artist":"bloc_cm-aka-creative","ec6x_bytes":90722,"group":"or020","id":"or020","lm_bytes":100674,"panel":"transfer"},{"artist":"bloc_cutside","ec6x_bytes":76696,"group":"or070","id":"or070","lm_bytes":88343,"panel":"transfer"},{"artist":"bloc_daily-khaos-delivery","ec6x_bytes":91824,"group":"or106","id":"or106","lm_bytes":101554,"panel":"transfer"},{"artist":"bloc_danke-sun","ec6x_bytes":86837,"group":"or065","id":"or065","lm_bytes":97404,"panel":"transfer"},{"artist":"bloc_dr-mindflip","ec6x_bytes":93444,"group":"or044","id":"or044","lm_bytes":103398,"panel":"transfer"},{"artist":"bloc_electric-mirrors","ec6x_bytes":100127,"group":"or004","id":"or101","lm_bytes":109225,"panel":"transfer"},{"artist":"bloc_eli-and-the-mannings","ec6x_bytes":95982,"group":"or001","id":"or001","lm_bytes":106273,"panel":"transfer"},{"artist":"bloc_ergo-phizmiz","ec6x_bytes":87728,"group":"or054","id":"or054","lm_bytes":102005,"panel":"transfer"},{"artist":"bloc_fields-ohio","ec6x_bytes":85753,"group":"or004","id":"or043","lm_bytes":102683,"panel":"transfer"},{"artist":"bloc_graphic-antics","ec6x_bytes":99105,"group":"or095","id":"or095","lm_bytes":106785,"panel":"transfer"},{"artist":"bloc_headsnack","ec6x_bytes":86139,"group":"or002","id":"or002","lm_bytes":97879,"panel":"transfer"},{"artist":"bloc_hydra-gwaii","ec6x_bytes":95296,"group":"or003","id":"or057","lm_bytes":105044,"panel":"transfer"},{"artist":"bloc_kinluck","ec6x_bytes":96651,"group":"or017","id":"or089","lm_bytes":106972,"panel":"transfer"},{"artist":"bloc_klshnkv","ec6x_bytes":87768,"group":"or058","id":"or058","lm_bytes":104060,"panel":"transfer"},{"artist":"bloc_krazy-shitz","ec6x_bytes":94418,"group":"or003","id":"or011","lm_bytes":103523,"panel":"transfer"},{"artist":"bloc_louis-lingg-and-the-bombs","ec6x_bytes":107593,"group":"or050","id":"or050","lm_bytes":114184,"panel":"transfer"},{"artist":"bloc_lowdown","ec6x_bytes":104017,"group":"or017","id":"or088","lm_bytes":111487,"panel":"transfer"},{"artist":"bloc_luck-doc","ec6x_bytes":101154,"group":"or017","id":"or090","lm_bytes":110116,"panel":"transfer"},{"artist":"bloc_manyfeathers","ec6x_bytes":82570,"group":"or030","id":"or030","lm_bytes":94997,"panel":"transfer"},{"artist":"bloc_maxwell-powers","ec6x_bytes":93207,"group":"or100","id":"or100","lm_bytes":101986,"panel":"transfer"},{"artist":"bloc_moki-mcfly","ec6x_bytes":98494,"group":"or008","id":"or008","lm_bytes":107471,"panel":"transfer"},{"artist":"bloc_mr-bitterness-and-the-guilty-pleasures","ec6x_bytes":92589,"group":"or098","id":"or098","lm_bytes":103528,"panel":"transfer"},{"artist":"bloc_mr-mrs-smith","ec6x_bytes":74702,"group":"or115","id":"or115","lm_bytes":87418,"panel":"transfer"},{"artist":"bloc_mvmx","ec6x_bytes":97282,"group":"or033","id":"or033","lm_bytes":105624,"panel":"transfer"},{"artist":"bloc_natasha-beller","ec6x_bytes":79526,"group":"or083","id":"or083","lm_bytes":98785,"panel":"transfer"},{"artist":"bloc_nerdicus","ec6x_bytes":87310,"group":"or025","id":"or025","lm_bytes":99283,"panel":"transfer"},{"artist":"bloc_nic-bommarito","ec6x_bytes":78267,"group":"or114","id":"or114","lm_bytes":88993,"panel":"transfer"},{"artist":"bloc_nic-falcon","ec6x_bytes":86888,"group":"or027","id":"or027","lm_bytes":98251,"panel":"transfer"},{"artist":"bloc_owtriplebang","ec6x_bytes":92589,"group":"or066","id":"or066","lm_bytes":101693,"panel":"transfer"},{"artist":"bloc_pimpstrut-local-13","ec6x_bytes":85874,"group":"or110","id":"or110","lm_bytes":100625,"panel":"transfer"},{"artist":"bloc_puck","ec6x_bytes":98993,"group":"or003","id":"or003","lm_bytes":107785,"panel":"transfer"},{"artist":"bloc_spiedkiks","ec6x_bytes":100342,"group":"or042","id":"or042","lm_bytes":108277,"panel":"transfer"},{"artist":"bloc_tha-silent-partner","ec6x_bytes":93547,"group":"or005","id":"or005","lm_bytes":106226,"panel":"transfer"},{"artist":"bloc_the-impossebulls","ec6x_bytes":89334,"group":"or017","id":"or102","lm_bytes":102321,"panel":"transfer"},{"artist":"bloc_timezone-lafontaine","ec6x_bytes":94010,"group":"or007","id":"or007","lm_bytes":103875,"panel":"transfer"},{"artist":"bloc_vietnam-ii","ec6x_bytes":94309,"group":"or004","id":"or060","lm_bytes":105707,"panel":"transfer"},{"artist":"bloc_viktor-van-river","ec6x_bytes":85106,"group":"or021","id":"or021","lm_bytes":97758,"panel":"transfer"},{"artist":"bloc_wals","ec6x_bytes":89557,"group":"or045","id":"or045","lm_bytes":100174,"panel":"transfer"},{"artist":"bloc_yuk-mc","ec6x_bytes":101482,"group":"or003","id":"or032","lm_bytes":109892,"panel":"transfer"},{"artist":"artist_000264","ec6x_bytes":87899,"group":"track_0011185","id":"track_0011185","lm_bytes":100006,"panel":"historical"},{"artist":"artist_000305","ec6x_bytes":89635,"group":"track_0003407","id":"track_0003407","lm_bytes":100578,"panel":"historical"},{"artist":"artist_000511","ec6x_bytes":71783,"group":"track_0273391","id":"track_0273391","lm_bytes":86391,"panel":"historical"},{"artist":"artist_000696","ec6x_bytes":63157,"group":"track_0048725","id":"track_0048725","lm_bytes":78789,"panel":"historical"},{"artist":"artist_000811","ec6x_bytes":54961,"group":"track_0244956","id":"track_0244956","lm_bytes":75234,"panel":"historical"},{"artist":"artist_001311","ec6x_bytes":72449,"group":"track_0047896","id":"track_0047896","lm_bytes":86996,"panel":"historical"},{"artist":"artist_001336","ec6x_bytes":81501,"group":"track_0849043","id":"track_0849043","lm_bytes":93824,"panel":"historical"},{"artist":"artist_002250","ec6x_bytes":89640,"group":"track_0015478","id":"track_0015478","lm_bytes":99829,"panel":"historical"},{"artist":"artist_003581","ec6x_bytes":82055,"group":"track_0283215","id":"track_0283215","lm_bytes":96696,"panel":"historical"},{"artist":"artist_004227","ec6x_bytes":92200,"group":"track_1396074","id":"track_1396074","lm_bytes":101826,"panel":"historical"},{"artist":"artist_004439","ec6x_bytes":82809,"group":"track_0196306","id":"track_0196306","lm_bytes":95703,"panel":"historical"},{"artist":"artist_004729","ec6x_bytes":80589,"group":"track_1233755","id":"track_1233755","lm_bytes":92068,"panel":"historical"},{"artist":"artist_005324","ec6x_bytes":80999,"group":"track_0038114","id":"track_0038114","lm_bytes":92011,"panel":"historical"},{"artist":"artist_005372","ec6x_bytes":74419,"group":"track_0041940","id":"track_0041940","lm_bytes":90566,"panel":"historical"},{"artist":"artist_006899","ec6x_bytes":87116,"group":"track_0809473","id":"track_0809473","lm_bytes":97085,"panel":"historical"},{"artist":"artist_006987","ec6x_bytes":95019,"group":"track_0230861","id":"track_0230861","lm_bytes":105295,"panel":"historical"},{"artist":"artist_007933","ec6x_bytes":85524,"group":"track_0078220","id":"track_0078220","lm_bytes":97465,"panel":"historical"},{"artist":"artist_008094","ec6x_bytes":73768,"ec6x_cpu":21.170666,"group":"track_1049709","id":"track_1049709","lm_bytes":87491,"lm_cpu":36.9194,"panel":"historical"},{"artist":"artist_008264","ec6x_bytes":70404,"group":"track_1158629","id":"track_1158629","lm_bytes":86376,"panel":"historical"},{"artist":"artist_337127","ec6x_bytes":75855,"group":"track_0104699","id":"track_0104699","lm_bytes":89842,"panel":"historical"},{"artist":"artist_337382","ec6x_bytes":85598,"group":"track_0121123","id":"track_0121123","lm_bytes":98229,"panel":"historical"},{"artist":"artist_337939","ec6x_bytes":70532,"group":"track_1136727","id":"track_1136727","lm_bytes":84922,"panel":"historical"},{"artist":"artist_337965","ec6x_bytes":79729,"group":"track_1218700","id":"track_1218700","lm_bytes":97108,"panel":"historical"},{"artist":"artist_339569","ec6x_bytes":74967,"group":"track_0167505","id":"track_0167505","lm_bytes":90511,"panel":"historical"},{"artist":"artist_339574","ec6x_bytes":71463,"group":"track_0167883","id":"track_0167883","lm_bytes":85550,"panel":"historical"},{"artist":"artist_339989","ec6x_bytes":103081,"group":"track_1072428","id":"track_1072428","lm_bytes":111363,"panel":"historical"},{"artist":"artist_340035","ec6x_bytes":91258,"group":"track_0171574","id":"track_0171574","lm_bytes":103594,"panel":"historical"},{"artist":"artist_340569","ec6x_bytes":80333,"group":"track_1210598","id":"track_1210598","lm_bytes":94900,"panel":"historical"},{"artist":"artist_340768","ec6x_bytes":90141,"group":"track_0769000","id":"track_0769000","lm_bytes":101605,"panel":"historical"},{"artist":"artist_341341","ec6x_bytes":76763,"group":"track_0206733","id":"track_0206733","lm_bytes":90516,"panel":"historical"},{"artist":"artist_341459","ec6x_bytes":70971,"group":"track_1375670","id":"track_1375670","lm_bytes":84424,"panel":"historical"},{"artist":"artist_342111","ec6x_bytes":79454,"group":"track_0220597","id":"track_0220597","lm_bytes":101849,"panel":"historical"},{"artist":"artist_342716","ec6x_bytes":86583,"group":"track_0236237","id":"track_0236237","lm_bytes":105301,"panel":"historical"},{"artist":"artist_342878","ec6x_bytes":89468,"group":"track_0239514","id":"track_0239514","lm_bytes":101217,"panel":"historical"},{"artist":"artist_343843","ec6x_bytes":76329,"group":"track_0246566","id":"track_0246566","lm_bytes":89201,"panel":"historical"},{"artist":"artist_344764","ec6x_bytes":72712,"group":"track_1052677","id":"track_1052677","lm_bytes":85212,"panel":"historical"},{"artist":"artist_345877","ec6x_bytes":74772,"group":"track_0259482","id":"track_0259482","lm_bytes":89302,"panel":"historical"},{"artist":"artist_346151","ec6x_bytes":87607,"ec6x_cpu":21.361491,"group":"track_0264275","id":"track_0264275","lm_bytes":98872,"lm_cpu":37.166868,"panel":"historical"},{"artist":"artist_347104","ec6x_bytes":81495,"group":"track_0768904","id":"track_0768904","lm_bytes":94039,"panel":"historical"},{"artist":"artist_347916","ec6x_bytes":84662,"ec6x_cpu":21.337044000000002,"group":"track_1156028","id":"track_1156028","lm_bytes":95932,"lm_cpu":37.314297,"panel":"historical"},{"artist":"artist_348501","ec6x_bytes":64311,"group":"track_0306422","id":"track_0306422","lm_bytes":81503,"panel":"historical"},{"artist":"artist_348518","ec6x_bytes":87344,"group":"track_0335629","id":"track_0335629","lm_bytes":99190,"panel":"historical"},{"artist":"artist_348798","ec6x_bytes":66333,"group":"track_0311931","id":"track_0311931","lm_bytes":80780,"panel":"historical"},{"artist":"artist_349543","ec6x_bytes":81125,"group":"track_0327528","id":"track_0327528","lm_bytes":94935,"panel":"historical"},{"artist":"artist_350813","ec6x_bytes":77058,"group":"track_0355486","id":"track_0355486","lm_bytes":92248,"panel":"historical"},{"artist":"artist_351588","ec6x_bytes":84001,"group":"track_1419626","id":"track_1419626","lm_bytes":97914,"panel":"historical"},{"artist":"artist_351968","ec6x_bytes":95023,"group":"track_1125818","id":"track_1125818","lm_bytes":104664,"panel":"historical"},{"artist":"artist_352416","ec6x_bytes":80115,"group":"track_0397884","id":"track_0397884","lm_bytes":93601,"panel":"historical"},{"artist":"artist_352814","ec6x_bytes":97041,"group":"track_1100242","id":"track_1100242","lm_bytes":105552,"panel":"historical"},{"artist":"artist_353120","ec6x_bytes":80670,"group":"track_1101588","id":"track_1101588","lm_bytes":94112,"panel":"historical"},{"artist":"artist_353421","ec6x_bytes":79650,"group":"track_0423717","id":"track_0423717","lm_bytes":93467,"panel":"historical"},{"artist":"artist_353447","ec6x_bytes":44685,"group":"track_0424247","id":"track_0424247","lm_bytes":65707,"panel":"historical"},{"artist":"artist_353869","ec6x_bytes":68818,"ec6x_cpu":21.298681000000002,"group":"track_0604202","id":"track_0604202","lm_bytes":90965,"lm_cpu":37.173394,"panel":"historical"},{"artist":"artist_354158","ec6x_bytes":86486,"group":"track_0991563","id":"track_0991563","lm_bytes":97358,"panel":"historical"},{"artist":"artist_357396","ec6x_bytes":93325,"group":"track_1389036","id":"track_1389036","lm_bytes":102690,"panel":"historical"},{"artist":"artist_358187","ec6x_bytes":91565,"group":"track_0537117","id":"track_0537117","lm_bytes":101014,"panel":"historical"},{"artist":"artist_358485","ec6x_bytes":95542,"group":"track_1219208","id":"track_1219208","lm_bytes":104431,"panel":"historical"},{"artist":"artist_358502","ec6x_bytes":89287,"group":"track_1229435","id":"track_1229435","lm_bytes":100574,"panel":"historical"},{"artist":"artist_359034","ec6x_bytes":51338,"group":"track_0556377","id":"track_0556377","lm_bytes":105242,"panel":"historical"},{"artist":"artist_359452","ec6x_bytes":85541,"group":"track_1184741","id":"track_1184741","lm_bytes":97516,"panel":"historical"},{"artist":"artist_359735","ec6x_bytes":91387,"group":"track_0575746","id":"track_0575746","lm_bytes":103478,"panel":"historical"},{"artist":"artist_360054","ec6x_bytes":95548,"group":"track_0666108","id":"track_0666108","lm_bytes":104435,"panel":"historical"},{"artist":"artist_361694","ec6x_bytes":77695,"group":"track_0654630","id":"track_0654630","lm_bytes":89613,"panel":"historical"},{"artist":"artist_362390","ec6x_bytes":64012,"group":"track_0891038","id":"track_0891038","lm_bytes":80972,"panel":"historical"},{"artist":"artist_362548","ec6x_bytes":86369,"group":"track_0968049","id":"track_0968049","lm_bytes":98651,"panel":"historical"},{"artist":"artist_363811","ec6x_bytes":89068,"ec6x_cpu":21.505363000000003,"group":"track_0667017","id":"track_0667017","lm_bytes":98246,"lm_cpu":37.701961000000004,"panel":"historical"},{"artist":"artist_364013","ec6x_bytes":87680,"group":"track_1098804","id":"track_1098804","lm_bytes":101216,"panel":"historical"},{"artist":"artist_364441","ec6x_bytes":78550,"group":"track_1168003","id":"track_1168003","lm_bytes":88972,"panel":"historical"},{"artist":"artist_366406","ec6x_bytes":90024,"group":"track_1059054","id":"track_1059054","lm_bytes":101140,"panel":"historical"},{"artist":"artist_366613","ec6x_bytes":56420,"group":"track_1316266","id":"track_1316266","lm_bytes":77675,"panel":"historical"},{"artist":"artist_366862","ec6x_bytes":87555,"ec6x_cpu":21.328282,"group":"track_0934393","id":"track_0934393","lm_bytes":98640,"lm_cpu":37.525901000000005,"panel":"historical"},{"artist":"artist_368880","ec6x_bytes":86440,"group":"track_1004034","id":"track_1004034","lm_bytes":100633,"panel":"historical"},{"artist":"artist_372323","ec6x_bytes":70224,"group":"track_1329456","id":"track_1329456","lm_bytes":84784,"panel":"historical"},{"artist":"artist_373067","ec6x_bytes":65643,"ec6x_cpu":21.333807,"group":"track_1198793","id":"track_1198793","lm_bytes":80751,"lm_cpu":37.34794,"panel":"historical"},{"artist":"artist_375130","ec6x_bytes":95798,"group":"track_1087890","id":"track_1087890","lm_bytes":104620,"panel":"historical"},{"artist":"artist_375606","ec6x_bytes":93350,"group":"track_1038732","id":"track_1038732","lm_bytes":104084,"panel":"historical"},{"artist":"artist_378050","ec6x_bytes":67266,"group":"track_1031306","id":"track_1031306","lm_bytes":84658,"panel":"historical"},{"artist":"artist_378789","ec6x_bytes":73465,"ec6x_cpu":21.484287000000002,"group":"track_0950502","id":"track_0950502","lm_bytes":85936,"lm_cpu":37.956485,"panel":"historical"},{"artist":"artist_386200","ec6x_bytes":76985,"ec6x_cpu":21.291893,"group":"track_1098864","id":"track_1098864","lm_bytes":90448,"lm_cpu":37.294053000000005,"panel":"historical"},{"artist":"artist_405686","ec6x_bytes":83782,"group":"track_1373061","id":"track_1373061","lm_bytes":94611,"panel":"historical"},{"artist":"artist_419285","ec6x_bytes":79268,"group":"track_1319541","id":"track_1319541","lm_bytes":93840,"panel":"historical"},{"artist":"artist_420821","ec6x_bytes":89337,"group":"track_1157325","id":"track_1157325","lm_bytes":99419,"panel":"historical"},{"artist":"artist_421623","ec6x_bytes":54634,"group":"track_1193601","id":"track_1193601","lm_bytes":73817,"panel":"historical"},{"artist":"artist_421874","ec6x_bytes":98493,"group":"track_1191163","id":"track_1191163","lm_bytes":107677,"panel":"historical"},{"artist":"artist_424522","ec6x_bytes":99120,"group":"track_1336413","id":"track_1336413","lm_bytes":109439,"panel":"historical"},{"artist":"artist_425274","ec6x_bytes":86853,"group":"track_1075543","id":"track_1075543","lm_bytes":97851,"panel":"historical"},{"artist":"artist_431101","ec6x_bytes":95944,"group":"track_1012591","id":"track_1012591","lm_bytes":105560,"panel":"historical"},{"artist":"artist_431325","ec6x_bytes":59543,"group":"track_1185306","id":"track_1185306","lm_bytes":79059,"panel":"historical"},{"artist":"artist_432230","ec6x_bytes":86594,"group":"track_1331180","id":"track_1331180","lm_bytes":97348,"panel":"historical"},{"artist":"artist_433004","ec6x_bytes":86840,"group":"track_1166932","id":"track_1166932","lm_bytes":97985,"panel":"historical"},{"artist":"artist_433123","ec6x_bytes":67243,"group":"track_1128045","id":"track_1128045","lm_bytes":83137,"panel":"historical"},{"artist":"artist_434091","ec6x_bytes":82782,"group":"track_1050502","id":"track_1050502","lm_bytes":93869,"panel":"historical"},{"artist":"artist_434108","ec6x_bytes":71042,"group":"track_1065962","id":"track_1065962","lm_bytes":93914,"panel":"historical"},{"artist":"artist_434276","ec6x_bytes":80698,"group":"track_1045146","id":"track_1045146","lm_bytes":93752,"panel":"historical"},{"artist":"artist_434337","ec6x_bytes":71889,"group":"track_1041141","id":"track_1041141","lm_bytes":82588,"panel":"historical"},{"artist":"artist_435000","ec6x_bytes":89555,"group":"track_1169145","id":"track_1169145","lm_bytes":99630,"panel":"historical"},{"artist":"artist_435992","ec6x_bytes":67739,"ec6x_cpu":21.348119,"group":"track_1348657","id":"track_1348657","lm_bytes":83559,"lm_cpu":34.953213000000005,"panel":"historical"},{"artist":"artist_437571","ec6x_bytes":75485,"group":"track_1063450","id":"track_1063450","lm_bytes":91375,"panel":"historical"},{"artist":"artist_437980","ec6x_bytes":87144,"group":"track_1298277","id":"track_1298277","lm_bytes":97688,"panel":"historical"},{"artist":"artist_438361","ec6x_bytes":74011,"group":"track_1071877","id":"track_1071877","lm_bytes":88353,"panel":"historical"},{"artist":"artist_438431","ec6x_bytes":80030,"group":"track_1110334","id":"track_1110334","lm_bytes":93254,"panel":"historical"},{"artist":"artist_440452","ec6x_bytes":80317,"group":"track_1104754","id":"track_1104754","lm_bytes":96187,"panel":"historical"},{"artist":"artist_441157","ec6x_bytes":68634,"group":"track_1397781","id":"track_1397781","lm_bytes":81756,"panel":"historical"},{"artist":"artist_441871","ec6x_bytes":100730,"group":"track_1135566","id":"track_1135566","lm_bytes":108505,"panel":"historical"},{"artist":"artist_443752","ec6x_bytes":86235,"group":"track_1127606","id":"track_1127606","lm_bytes":97949,"panel":"historical"},{"artist":"artist_454470","ec6x_bytes":76718,"group":"track_1243717","id":"track_1243717","lm_bytes":91419,"panel":"historical"},{"artist":"artist_455760","ec6x_bytes":75656,"group":"track_1163962","id":"track_1163962","lm_bytes":90406,"panel":"historical"},{"artist":"artist_456650","ec6x_bytes":93654,"group":"track_1198191","id":"track_1198191","lm_bytes":103500,"panel":"historical"},{"artist":"artist_457970","ec6x_bytes":97545,"group":"track_1177387","id":"track_1177387","lm_bytes":105838,"panel":"historical"},{"artist":"artist_458979","ec6x_bytes":37081,"group":"track_1183161","id":"track_1183161","lm_bytes":59659,"panel":"historical"},{"artist":"artist_460469","ec6x_bytes":69902,"group":"track_1189933","id":"track_1189933","lm_bytes":85004,"panel":"historical"},{"artist":"artist_460992","ec6x_bytes":76764,"group":"track_1341305","id":"track_1341305","lm_bytes":91087,"panel":"historical"},{"artist":"artist_461078","ec6x_bytes":87945,"group":"track_1195702","id":"track_1195702","lm_bytes":97733,"panel":"historical"},{"artist":"artist_463410","ec6x_bytes":86567,"group":"track_1311309","id":"track_1311309","lm_bytes":97815,"panel":"historical"},{"artist":"artist_467467","ec6x_bytes":86370,"ec6x_cpu":21.534337,"group":"track_1220662","id":"track_1220662","lm_bytes":95725,"lm_cpu":36.931482,"panel":"historical"},{"artist":"artist_470555","ec6x_bytes":86654,"group":"track_1227240","id":"track_1227240","lm_bytes":98945,"panel":"historical"},{"artist":"artist_471813","ec6x_bytes":78945,"group":"track_1247105","id":"track_1247105","lm_bytes":95707,"panel":"historical"},{"artist":"artist_474956","ec6x_bytes":89839,"group":"track_1239737","id":"track_1239737","lm_bytes":99498,"panel":"historical"},{"artist":"artist_475732","ec6x_bytes":82031,"group":"track_1380982","id":"track_1380982","lm_bytes":96855,"panel":"historical"},{"artist":"artist_475967","ec6x_bytes":85033,"group":"track_1336892","id":"track_1336892","lm_bytes":95123,"panel":"historical"},{"artist":"artist_480019","ec6x_bytes":50800,"group":"track_1265307","id":"track_1265307","lm_bytes":72566,"panel":"historical"},{"artist":"artist_481897","ec6x_bytes":72779,"group":"track_1340332","id":"track_1340332","lm_bytes":88469,"panel":"historical"},{"artist":"artist_483824","ec6x_bytes":69430,"group":"track_1284739","id":"track_1284739","lm_bytes":84213,"panel":"historical"},{"artist":"artist_483960","ec6x_bytes":93049,"group":"track_1312070","id":"track_1312070","lm_bytes":102326,"panel":"historical"},{"artist":"artist_484946","ec6x_bytes":75176,"ec6x_cpu":21.451340000000002,"group":"track_1293735","id":"track_1293735","lm_bytes":103459,"lm_cpu":37.266292,"panel":"historical"},{"artist":"artist_485889","ec6x_bytes":82236,"group":"track_1302638","id":"track_1302638","lm_bytes":93677,"panel":"historical"},{"artist":"artist_486343","ec6x_bytes":94853,"group":"track_1402267","id":"track_1402267","lm_bytes":104411,"panel":"historical"},{"artist":"artist_488487","ec6x_bytes":92331,"group":"track_1336603","id":"track_1336603","lm_bytes":102724,"panel":"historical"}],"summary":{"external":{"bytes":{"adjusted":[10.992869581819654,14.358982447708458],"ci":[11.238749986186567,14.008992293338114],"ec6x_median":84838.5,"ec6x_sum":5169984,"gain":12.526956838941157,"lm_median":97178.0,"lm_sum":5910374,"losses":0,"max":37.2322760108729,"median":11.785381699362679,"min":5.159419791111034,"n":62,"ties":0,"wins":62}},"historical":{"bytes":{"ci":[13.488155177103263,15.561582284104373],"ec6x_median":81498.0,"ec6x_sum":10297737,"gain":14.459354861861371,"lm_median":95705.0,"lm_sum":12038414,"losses":0,"max":51.21909503810266,"median":13.423155792913427,"min":7.165568406985853,"n":128,"ties":0,"wins":128},"cpu":{"ec6x_median":21.3425815,"ec6x_sum":256.44531,"gain":42.443144468895106,"lm_median":37.280172500000006,"lm_sum":445.551286,"losses":0,"max":43.397585419197796,"median":42.76127448585061,"min":38.92372927204146,"n":12,"ties":0,"wins":12}},"replica":{"bytes":{"adjusted":[12.531622137102776,14.566012024932485],"ci":[12.709053348152532,14.380106441815954],"ec6x_median":84026,"ec6x_sum":10508315,"gain":13.517149147171985,"lm_median":96781,"lm_sum":12150750,"losses":0,"max":29.82145007498878,"median":12.110653125398377,"min":6.329819304624267,"n":127,"ties":0,"wins":127}},"transfer":{"bytes":{"adjusted":[9.363657508722932,11.52623078538357],"ci":[9.551670589079064,11.302879113566526],"ec6x_median":93207,"ec6x_sum":4516512,"gain":10.399484518186982,"lm_median":103523,"lm_sum":5040721,"losses":0,"max":19.49587487978944,"median":9.683550854873769,"min":4.9279432290177745,"n":49,"ties":0,"wins":49}},"validation":{"bytes":{"ec6x_median":86508.0,"ec6x_sum":20194811,"gain":12.583557720173433,"lm_median":98243.5,"lm_sum":23101845,"losses":0,"max":37.2322760108729,"median":11.742594748961686,"min":4.9279432290177745,"n":238,"ties":0,"wins":238}}},"version":1}</script>
+<script>'use strict';
+const $=s=>document.getElementById(s);
+const E=JSON.parse($('evidence').textContent), M=E.models, fresh=E.version===2;
+const sourceOrder=['historical','replica','external','transfer','validation'];
+let panel=fresh?'validation':'historical',weight='deployed',clock='cpu';
+let lang=location.hash==='#en'?'en':'es',selected=[],chosen=0;
+const tr=(es,en)=>lang==='es'?es:en;
+const fmt=(v,n=2)=>v.toLocaleString(tr('es-AR','en-US'),{minimumFractionDigits:n,maximumFractionDigits:n});
+const pc=(v,n=2)=>fmt(v,n)+tr(' %','%');
+const drop=(a,x)=>100*(a-x)/a;
+const change=v=> (Math.abs(v)<.005?'':v>0?'−':'+')+pc(Math.abs(v));
+const interval=a=>fmt(a[0])+'–'+pc(a[1]);
+const labels={
+ compare:['Comparación','Comparison'],library:['Colecciones','Collections'],method:['Método','Method'],
+ test:['Compresión de audio','Audio compression'],set:['Muestra','Sample'],clock:['Tiempo','Time'],weight:['Peso del modelo','Model size'],
+ dimension:['Costo por recurso','Resource'],reduction:['Cambio','Change'],scale:['Costo relativo a Meta','Cost relative to Meta'],
+ libtitle:['El resultado en cada colección','Results by collection'],files:['Datos individuales','Track data'],
+ inspect:['Pista por pista','Track by track'],download:['Bajar CSV','Save CSV'],
+ account:['Peso del modelo','Model accounting'],weighttitle:['Qué se instala y qué se usa','Installed and active weights'],
+ weighttext:['El modelo oficial trae 16 niveles. En esta configuración de 6 kb/s solo usa cuatro. DuoRVQ combina dos redes y guarda sus matrices en enteros de 8 bits. Elegí una fila para cambiar la comparación.','The official model ships with 16 levels and uses only four at 6 kb/s. DuoRVQ combines two networks and stores their matrices as 8-bit integers. Select a row to change the comparison.'],
+ modelnote:['MB decimales. Los pesos instalados incluyen encabezados y escalas. El cálculo de cuatro niveles cuenta solo los tensores float32 del LM que entran en la operación. No hay una descarga oficial de ese tamaño en esta prueba. Las cifras excluyen la memoria de trabajo.','Decimal MB. Installed weights include headers and scales. The four-level estimate counts only the LM’s active float32 tensors. This estimate is hypothetical. Working memory is outside the comparison.'],
+ methodtitle:['Cómo se midió','How we measured it'],methodlead:['Reproducir los resultados a partir de los registros no requiere música ni modelos. Para repetir las decodificaciones hacen falta los archivos autorizados y los pesos verificados.','Auditing the measurements requires neither music nor models. Decoding again requires authorized files and verified weights.'],
+ verify:['Desde la raíz del repo','From the repository root'],copy:['Copiar','Copy'],
+ paper:['Artículo · § 9','Paper · § 9'],supplement:['Suplemento · S11','Supplement · S11'],
+ protocol:['Protocolo de tiempo','Playback protocol'],steps:['Reproducción','Reproduction'],
+ offline:['Datos integrados · Funciona sin conexión','Embedded evidence · Works offline'],top:['Volver arriba ↑','Back to top ↑']
+};
+function nameOf(p){
+ return ({historical:tr('Jamendo original','Original Jamendo'),replica:tr('Jamendo reservado','Reserved Jamendo'),external:'Pueblo Nuevo',transfer:'blocSonic',validation:tr('Validación conjunta','Validation library')})[p];
+}
+function budgets(){
+ return {
+  deployed:[tr('Predictor instalado','Installed predictor'),M.lm_bytes,M.ec6x_bytes,'MB',tr('Solo pesos en disco','Weights on disk')],
+  base:[tr('Con EnCodec','With EnCodec'),M.shared_bytes+M.lm_bytes,M.shared_bytes+M.ec6x_bytes,'MB',tr('Incluye el modelo compartido','Includes the shared model')],
+  params:[tr('Parámetros','Parameters'),M.lm_parameters,M.ec6x_parameters,'M',tr('Millones antes de cuantizar','Millions, before quantization')],
+  active:[tr('LM de 4 niveles','Four-level LM'),M.lm_four_fp32_bytes,M.ec6x_bytes,'MB',tr('Estimación frente a EC6X instalado','Estimate vs. installed EC6X')]
+ };
+}
+function select(id,items,value){
+ const el=$(id);
+ el.replaceChildren(...Object.entries(items).map(([v,label])=>new Option(label,v)));
+ el.value=value;
+}
+function controls(){
+ document.documentElement.lang=lang;
+ document.querySelector('nav').setAttribute('aria-label',tr('Secciones','Sections'));
+ document.querySelectorAll('[data-i]').forEach(el=>el.textContent=tr(...labels[el.dataset.i]));
+ for(const l of ['en','es']) $(l).setAttribute('aria-pressed',lang===l);
+ select('set',Object.fromEntries(sourceOrder.map(p=>[p,nameOf(p)+' · '+E.summary[p].bytes.n])),panel);
+ select('clock',fresh?{cpu:'CPU',wall:tr('Transcurrido','Elapsed')}:{cpu:'CPU'},clock);
+ $('clock').disabled=!fresh;
+ select('weight',Object.fromEntries(Object.entries(budgets()).map(([k,v])=>[k,v[0]])),weight);
+ $('prev').ariaLabel=tr('Pista anterior','Previous track');$('next').ariaLabel=tr('Pista siguiente','Next track');
+ $('rank').ariaLabel=tr('Explorar las pistas','Browse the tracks');
+ $('reveal').textContent=tr('Ver el desglose ↓','See breakdown ↓');
+}
+function costRow(title,desc,a,x,unit,precision=2){
+ const start='<div class="metric row"><div><b>'+title+'</b><small>'+desc+'</small></div>';
+ if(a==null)return start+'<div class="missing">'+tr('Sin cronometraje en la publicación original','Not timed in the original release')+'</div></div>';
+ const v=drop(a,x),top=Math.max(a,x);
+ const value=(brand,num,css)=>'<div class="value '+css+'"><em>'+brand+'</em>'+fmt(num,precision)+' <span>'+unit+'</span></div>';
+ return start+value('Meta',a,'')+value('DuoRVQ',x,'duoval')+
+ '<div class="bars" aria-hidden="true"><i style="--w:'+(a/top*100)+'%"></i><i style="--w:'+(x/top*100)+'%"></i></div><div class="saving '+(v<0?'loss':'')+'">'+change(v).replace('%','<span>%</span>')+'</div></div>';
+}
+function signal(data){
+ const values=data.map(r=>drop(r.lm_bytes,r.ec6x_bytes));
+ const m=Math.max(...values.map(Math.abs),1),w=460/data.length;
+ const marks=values.map((g,i)=>{
+  const y=54*Math.abs(g)/m;
+  return '<path class="bar" style="--delay:'+Math.round(i*320/values.length)+'ms" d="M'+((i+.5)*w).toFixed(2)+' '+(60-y).toFixed(2)+'v'+(2*y).toFixed(2)+'" stroke="'+(g>=0?'var(--signal)':'var(--ink)')+'" stroke-width="'+Math.max(.85,.65*w).toFixed(2)+'"/>';
+ });
+ $('signal').innerHTML='<path d="M0 60H460" stroke="var(--line)"/>'+marks.join('');
+ $('signal-caption').innerHTML='<span>'+tr('Ahorro en bytes por pista','File savings per track')+'</span><b>'+data.length+' '+tr('pistas','tracks')+' · '+tr('máx. ','max ')+pc(Math.max(...values),1)+'</b>';
+}
+function comparison(){
+ const s=E.summary[panel], f=s.bytes, t=s[clock], w=budgets()[weight];
+ const mean=fresh?'sum':'median';
+ const a=t?t['lm_'+mean]/(fresh?t.n:1):null, x=t?t['ec6x_'+mean]/(fresh?t.n:1):null;
+ const dn=tr('Media · ','Mean · ')+f.n+tr(' pistas',' tracks');
+ const timeN=t?(fresh?tr('Media · ','Mean · '):tr('Mediana · ','Median · '))+t.n+tr(' pistas',' tracks'):'';
+ const favor=[f.gain>0,w[1]>w[2]];if(t)favor.push(a>x);
+ const n=favor.filter(Boolean).length;
+ $('standfirst').textContent=tr('Medimos archivo, tiempo de decodificación y peso del predictor frente al modelo de lenguaje oficial de EnCodec. La salida de audio es idéntica.','We compare file size, decoding time and predictor size against the official EnCodec language model. Both systems deliver identical audio.');
+ $('metrics').innerHTML=costRow(tr('Archivo','File size'),dn,f.lm_sum/f.n/1000,f.ec6x_sum/f.n/1000,'kB')+
+  costRow(tr('Decodificación','Decoding'),timeN,a,x,'s')+costRow(w[0],w[4],w[1]/1e6,w[2]/1e6,w[3]);
+ $('score').textContent=t?n+'/3':'—';
+ $('verdict').textContent=!t?tr('Falta el tiempo de este grupo para comparar los tres costos.','Timing is missing for this group.'):
+  n===3?tr('DuoRVQ gana en las tres dimensiones.','DuoRVQ wins on all three dimensions.'):
+  tr('DuoRVQ tiene menor costo en '+n+' de tres dimensiones.','DuoRVQ has a lower cost in '+n+' out of three dimensions.');
+ let scope=tr('Cada pista dura 180 s. ','Each track is 180 s. ');
+ if(!fresh&&t)scope+=tr('Se midió la CPU en 12 de las 128 pistas. En las 12 bajaron tanto el tiempo como los bytes. ','CPU time was measured on 12 of 128 tracks. Both time and bytes fell on all 12. ');
+ if(fresh)scope+=tr('Tiempo '+(clock==='cpu'?'de CPU':'transcurrido')+' con síntesis incluida, un hilo en '+E.chip+'. ','Single-thread '+(clock==='cpu'?'CPU':'elapsed')+' time through synthesis on '+E.chip+'. ');
+ scope+=({
+  deployed:tr('Se cuenta el predictor oficial completo de 16 niveles.','This counts the complete 16-level official predictor.'),
+  base:tr('Cada lado suma los mismos '+fmt(M.shared_bytes/1e6)+' MB de EnCodec.','Both sides include the same '+fmt(M.shared_bytes/1e6)+' MB EnCodec checkpoint.'),
+  params:tr('EC6X usa más parámetros y guarda los pesos con menor precisión.','EC6X uses more parameters and stores weights at lower precision.'),
+  active:tr('Se contrasta el paquete de EC6X con una estimación de los tensores activos de Meta. Solo cambia la cuenta del peso.','This compares installed EC6X with an estimate of active Meta tensors. Only the weight accounting changes.')
+ })[weight];
+ $('scope').textContent=scope;
+}
+function collections(){
+ const v=E.summary.validation.bytes;
+ $('lib-note').textContent=tr('En las '+v.n+' pistas nuevas, los archivos pasaron de '+fmt(v.lm_sum/1e6)+' a '+fmt(v.ec6x_sum/1e6)+' MB. El ahorro conjunto fue del '+pc(v.gain)+'. Elegí una fila para ver los datos.','Across '+v.n+' new tracks, files shrank from '+fmt(v.lm_sum/1e6)+' to '+fmt(v.ec6x_sum/1e6)+' MB. The combined saving was '+pc(v.gain)+'. Select a row to view it.');
+ const titles=lang==='es'?['Colección','Pistas','LM · MB','EC6X · MB','Ahorro','CPU ↓']:['Collection','Tracks','LM · MB','EC6X · MB','Saved','CPU ↓'];
+ if(clock==='wall')titles[5]=tr('Reloj ↓','Wall ↓');
+ $('matrix').innerHTML='<div class="tr th">'+titles.map(s=>'<span>'+s+'</span>').join('')+'</div>'+sourceOrder.map(k=>{
+  const s=E.summary[k],f=s.bytes,t=s[clock];
+  return '<button class="tr" data-set="'+k+'" aria-pressed="'+(k===panel)+'"><span>'+nameOf(k)+'</span><span>'+f.n+'</span><i>'+fmt(f.lm_sum/1e6)+'</i><i>'+fmt(f.ec6x_sum/1e6)+'</i><b>'+pc(f.gain)+'</b><i>'+(t?pc(fresh?t.gain:drop(t.lm_median,t.ec6x_median))+(fresh?'':'*'):'—')+'</i></button>';
+ }).join('');
+ const note=tr('El total de validación excluye Jamendo original y suma los bytes de las otras tres colecciones. ','Validation excludes original Jamendo and sums bytes over the remaining three sets. ')+
+ (fresh?tr('El ahorro de tiempo compara las sumas de las primeras lecturas.','Time savings compare first-pass totals.'):tr('* La CPU original compara medianas de 12 pistas. Las otras colecciones se publicaron con tamaños únicamente.','* Original CPU compares medians for 12 tracks. Only storage was reported for the other panels.'));
+ $('ci-note').textContent=note;
+}
+function modelTable(){
+ const titles=tr(['Criterio','Meta','DuoRVQ','Cambio'],['Accounting','Meta','DuoRVQ','Change']);
+ $('budgets').innerHTML='<div class="budget th">'+titles.map(x=>'<span>'+x+'</span>').join('')+'</div>'+
+ Object.entries(budgets()).map(([k,[label,a,x,unit,desc]])=>{
+  const str=n=>'<span>'+fmt(n/1e6)+' <i>'+unit+'</i></span>';
+  return '<button class="budget" aria-pressed="'+(weight===k)+'" data-weight="'+k+'"><span>'+label+'<small>'+desc+'</small></span>'+str(a)+str(x)+'<b>'+change(drop(a,x))+'</b></button>';
+ }).join('');
+}
+function plot(){
+ const svg=$('plot'),W=svg.clientWidth,H=svg.clientHeight;
+ if(!W||!selected.length)return;
+ const gains=selected.map(r=>drop(r.lm_bytes,r.ec6x_bytes));
+ const step=Math.max(5,Math.ceil(Math.max(...gains)/20)*5),hi=step*4,lo=Math.min(0,Math.floor(Math.min(...gains)/step)*step);
+ const x=i=>45+(W-55)*(i+.5)/selected.length;
+ const y=g=>17+(H-45)*(hi-g)/(hi-lo);
+ const width=Math.max(1,Math.min((W-55)/gains.length*.77,12));
+ const elem=(tag,atts,text='')=>'<'+tag+' '+atts+'>'+text+'</'+tag+'>';
+ let out='';
+ for(let t=lo;t<=hi;t+=step){
+  out+=elem('path','d="M41 '+y(t)+'H'+(W-5)+'" stroke="var(--line)" stroke-width="0.85"');
+  out+=elem('text','x="33" y="'+(y(t)+4)+'" text-anchor="end"',t+'%');
+ }
+ gains.forEach((g,i)=>{
+  out+=elem('path','d="M'+x(i)+' '+y(0)+' V'+y(g)+'" stroke-width="'+width+'" stroke="'+(i===chosen?'var(--ink)':'var(--signal)')+'"');
+ });
+ const mean=E.summary[panel].bytes.gain;
+ out+=elem('path','d="M41 '+y(mean)+'H'+(W-5)+'" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 4"');
+ out+=elem('path','d="M'+x(chosen)+' 10V'+(H-23)+'" stroke="var(--ink)" stroke-width="1" opacity=".84"');
+ out+=elem('circle','cx="'+x(chosen)+'" cy="'+y(gains[chosen])+'" r="4" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.6"');
+ out+=elem('text','x="45" y="'+(H-7)+'"',tr('Menor ahorro','Least saved'));
+ out+=elem('text','x="'+(W-5)+'" y="'+(H-7)+'" text-anchor="end"',tr('Mayor ahorro','Most saved'));
+ svg.innerHTML=out;
+}
+function inspect(i){
+ chosen=Math.max(0,Math.min(selected.length-1,i));
+ const item=selected[chosen],t=item['lm_'+clock],z=item['ec6x_'+clock];
+ $('rank').value=chosen+1;
+ $('rank').setAttribute('aria-valuetext',item.id+', '+pc(drop(item.lm_bytes,item.ec6x_bytes)));
+ const col=(small,b,span,css='')=>'<div><small>'+small+'</small><b class="'+css+'">'+b+'</b><span>'+span+'</span></div>';
+ $('track').innerHTML=col(tr('Pista ','Track ')+(chosen+1)+' / '+selected.length,item.id,nameOf(item.panel),'id')+
+ col(tr('Archivo','File'),pc(drop(item.lm_bytes,item.ec6x_bytes)),fmt(item.lm_bytes,0)+' → '+fmt(item.ec6x_bytes,0)+' B')+
+ col(clock==='cpu'?'CPU':tr('Transcurrido','Elapsed'),t?pc(drop(t,z)):'—',t?fmt(t)+' → '+fmt(z)+' s':tr('Sin medición original','No original timing'))+
+ col(tr('Audio de EnCodec','EnCodec audio'),tr('Idéntico','Identical'),'float32 · 48 kHz');
+ plot();
+}
+function details(){
+ const historical=E.historical.cpu;
+ const description=[
+  [tr('Qué se conserva','What stays identical'),tr('Partimos de los mismos cuatro niveles de EnCodec a 48 kHz estéreo. El lector de EC6X recupera todos los índices y escalas. La síntesis produce exactamente las mismas muestras float32 que el lector de Meta. La primera codificación con EnCodec ya tiene pérdida respecto del máster.','The two systems start from the same four EnCodec levels at 48 kHz stereo. EC6X restores every index and scale. Synthesis yields exactly the same float32 samples as Meta’s reader. EnCodec’s initial encoding of the master is lossy.')],
+  [tr('Qué cambia en DuoRVQ','What DuoRVQ changes'),tr('El perfil EC6X combina un predictor de ancho 320 con otro inicializado a partir del LM de Meta y ajustado con una corrección por nivel. Actualiza la mezcla con cada índice y codifica la pista en un flujo aritmético. La comparación incluye los cambios de predictor, adaptación y formato. No permite atribuir todo el ahorro al contexto del cuadro actual.','EC6X combines a width-320 predictor with a second predictor initialized from Meta’s LM and fine-tuned with a per-level correction. It updates its mixing weights for each index and codes a track as one arithmetic stream. The comparison includes changes in prediction, adaptation and framing. It cannot isolate the effect of within-frame context.')],
+  [tr('Qué incluye el reloj','Inside the stopwatch'),tr('Los archivos y modelos ya están en memoria. Se mide la decodificación completa hasta la señal estéreo, con síntesis, en un hilo de CPU. Se excluyen la lectura del disco, la carga inicial, los controles externos de igualdad y la salida al parlante. En la prueba histórica de 12 pistas, las medianas fueron '+fmt(historical.lm_median)+' s con Meta y '+fmt(historical.ec6x_median)+' s con EC6X.','Models and files are in memory. We measure single-thread decoding through stereo waveform synthesis. The clock excludes disk reads, initial loading, external hash checks and speaker playback. In the historical 12-track benchmark, CPU medians were '+fmt(historical.lm_median)+' s with Meta and '+fmt(historical.ec6x_median)+' s with EC6X.')],
+  [tr('Cómo se interpreta la ventaja de Pareto','Reading the Pareto result'),tr('El dominio entre dos sistemas exige que ninguno de los costos empeore y que al menos uno baje. Comparamos con el LM oficial de EnCodec 0.1.1 en CPU, implementado con Python y PyTorch. EC6X usa un lector nativo C++ y la misma síntesis. Otras precisiones, otro hardware o una implementación optimizada de Meta podrían cambiar el resultado. El estudio no establece la frontera global.','Pairwise Pareto dominance requires at least one lower cost and no higher costs. The reference is the official EnCodec 0.1.1 LM on CPU with Python and PyTorch. EC6X uses a native C++ reader and the same synthesis. Different precision, hardware or an optimized Meta implementation could change the result. This does not establish a global frontier.')],
+  [tr('Por qué aparece también un 12,66 %','Why the paper also reports 12.66%'),tr('EC6P era el perfil primario del primer estudio y ahorró 12,66 % en Jamendo original. Elegimos el perfil secundario EC6X tras observar su 14,46 %. Fijamos su protocolo de validación antes de medir los tamaños en las otras colecciones. Solo el intervalo ajustado de Jamendo reservado incluyó el 14,46 %.','EC6P was the original primary profile. It saved 12.66% on original Jamendo. We selected the secondary EC6X profile after observing 14.46%, then fixed the storage protocol before scoring the other panels. Only the adjusted interval for reserved Jamendo included 14.46%.')]
+ ];
+ $('notes').replaceChildren(...description.map(([title,body])=>{
+  const el=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');
+  s.textContent=title;p.textContent=body;el.append(s,p);return el;
+ }));
+}
+function update(){
+ controls();comparison();collections();modelTable();details();
+ const current=E.records.filter(r=>panel==='validation'?r.panel!=='historical':r.panel===panel);
+ signal(current);
+ selected=current.slice().sort((a,b)=>drop(a.lm_bytes,a.ec6x_bytes)-drop(b.lm_bytes,b.ec6x_bytes));
+ const f=E.summary[panel].bytes;
+ $('plot-set').textContent=nameOf(panel)+' · '+selected.length;
+ $('chart-note').textContent=tr('Cada barra muestra el ahorro de una pista frente a Meta. La línea punteada marca el ahorro agregado ('+pc(f.gain)+'). Mové el cursor o usá las flechas para consultar cada archivo.','Each bar shows one track’s saving against Meta. The dashed line marks total savings ('+pc(f.gain)+'). Move the pointer or use the arrow keys to inspect a file.');
+ $('rank').max=selected.length;inspect(Math.floor(selected.length/2));
+}
+function focusComparison(){
+ const section=$('costs');
+ if(section.getBoundingClientRect().top<0)section.scrollIntoView({block:'start'});
+}
+$('set').onchange=e=>{panel=e.target.value;update()};
+$('weight').onchange=e=>{weight=e.target.value;update()};
+$('clock').onchange=e=>{clock=e.target.value;update()};
+$('matrix').onclick=e=>{const el=e.target.closest('button');if(el){panel=el.dataset.set;update();focusComparison()}};
+$('budgets').onclick=e=>{const el=e.target.closest('button');if(el){weight=el.dataset.weight;update();focusComparison()}};
+$('en').onclick=()=>{lang='en';update()};
+$('es').onclick=()=>{lang='es';update()};
+$('prev').onclick=()=>inspect(chosen-1);
+$('next').onclick=()=>inspect(chosen+1);
+$('rank').oninput=e=>inspect(Number(e.target.value)-1);
+function pointer(e){
+ const r=$('plot').getBoundingClientRect();
+ const rank=Math.floor((e.clientX-r.left-45)/(r.width-55)*selected.length);
+ if(rank!==chosen)inspect(rank);
+}
+$('plot').onpointermove=pointer;$('plot').onclick=pointer;
+$('csv').onclick=()=>{
+ const names=['panel','id','artist','lm_bytes','ec6x_bytes','bytes_saved_pct','lm_cpu_s','ec6x_cpu_s','lm_wall_s','ec6x_wall_s'];
+ const cells=selected.map(r=>[r.panel,r.id,r.artist,r.lm_bytes,r.ec6x_bytes,drop(r.lm_bytes,r.ec6x_bytes).toFixed(6),r.lm_cpu,r.ec6x_cpu,r.lm_wall,r.ec6x_wall]);
+ const raw=[names,...cells].map(row=>row.join(',')).join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([raw],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download='DuoRVQ-'+panel+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+$('copy').onclick=async()=>{
+ const text=$('command').textContent;
+ try{await navigator.clipboard.writeText(text);$('copy').textContent=tr('Copiado','Copied')}
+ catch{const r=document.createRange(),s=getSelection();r.selectNodeContents($('command'));s.removeAllRanges();s.addRange(r);$('copy').textContent=tr('Ctrl+C','Ctrl+C')}
+ setTimeout(()=>$('copy').textContent=tr(...labels.copy),1900);
+};
+window.addEventListener('resize',plot);
+let previouslyOpen=[];
+window.addEventListener('beforeprint',()=>{previouslyOpen=[...document.querySelectorAll('details[open]')];document.querySelectorAll('details').forEach(t=>t.open=true);plot()});
+window.addEventListener('afterprint',()=>{document.querySelectorAll('details').forEach(t=>t.open=previouslyOpen.includes(t));plot()});
+update();
+</script></body></html>

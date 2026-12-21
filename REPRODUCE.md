@@ -1,0 +1,150 @@
+# Reproducing DuoRVQ and the matched within-frame study
+
+Private research review copy. Start with the [paper](publicacion/output/pdf/within-frame.pdf), [supplement](publicacion/output/pdf/supplement.pdf) and [data and model terms](publicacion/data-rights.md). The same text is available in [Markdown](publicacion/paper.md) and [supplementary Markdown](publicacion/supplement.md). All material stays local during analysis. No account, API key, upload or paid service is needed.
+
+The unit of comparison is a complete archive of a fixed, already lossy representation. In the matched study (WF1), the two predictors have equal deployment size within a codec. Current (`now`) uses already read levels of the current frame. Past (`lag`) uses the same lower levels one frame earlier. The public names of the audio models do not imply endorsement.
+
+**EC6X versus Meta.** The [separate system validation](publicacion/EC6X.md) follows up the original 14.46% file saving against the released EnCodec language model. It uses two fitted experts and a different coder policy. The [paired evidence](publicacion/resultados/ec6x/pairs.csv) and [three validation estimates plus historical reference](publicacion/resultados/ec6x/summary.csv) are separate from the WF1 decision. The [extension protocol](publicacion/protocolo/ec6x.md) was fixed after the matched study and before scoring the two systems on the remaining panels.
+
+Run the commands from the repository root in a Unix shell. Use Make serially for the listed steps. Worker counts are controlled by `WJOBS`. The default output root is `salidas/pareto`. Keep installed environments, raw music, encoded indices, fitted predictors and private output directories out of redistribution.
+
+## Which run do I want?
+
+* To check the numbers and the portable HTML, run `make check`. This reads the shipped data with Python 3.12 and Make. It needs no network or ML framework.
+* To test the two-predictor coding path, run `make smoke`. NumPy and a C++17 compiler are needed. Section 2 covers independent tests of the six matched routes.
+* For an audio round trip with short training, see Section 3. This exercises the matched-study pipeline. It does not produce the predictor in Table 13.
+* For the actual EC6X bundle, use Section 4 through `make make-indexes` followed by the [four-stage EC6X recipe](publicacion/EC6X.md). The [playback protocol](pareto/protocol.md) uses those same inputs. The two code paths share a synthesizer.
+* The original 12-track CPU measurements are in [Table S15](publicacion/supplement.md). The new timing protocol is a follow-up to the paper. Its measurements are separate from WF1 and from Table 13.
+
+## 1. Audit without recordings or model downloads
+
+```sh
+make verify
+make audit
+make tables
+```
+
+* `verify` uses Python 3.12 and the standard library to verify SHA-256 for each shipped file against `SHA256SUMS`. This detects changes relative to the manifest. It does not authenticate a sender.
+* `audit` also verifies the local protocol locks, pair matching, crop and randomness traces, split identities, per-archive receipts, decision inputs and timing order. Expect 24 matching pairs, 20,544 archive records and 14,880 timed reads. It also checks 238 EC6X validation pairs and their 128 historical controls. A receipt comparison cannot independently decode files absent from this package.
+* `tables` installs only the small analysis environment (pinned NumPy). It tests the estimator, recomputes the exploratory table, computes all eight WF1 statistical tables, compares their numeric fields to the supplied tables and repeats the primary calculations using direct resampled indexing. The EC6X tables and their separate decision are cross-checked by cluster multiplicities. The decisions and all cells must agree. The comparison tolerates tiny floating-point differences of 10⁻⁸ absolute or 10⁻¹⁰ relative. Results are under `salidas/pareto/within/recomputed`.
+* `make paper` regenerates Markdown and the manuscript and supplement PDFs from the shipped statistical tables. Run this after verifying those tables. It requires pdfLaTeX with the packages in [layout.tex](publicacion/manuscrito/layout.tex), tested on TeX Live 2024. Markdown must match. A different TeX installation can produce different PDF bytes. Outputs go to `salidas/pareto/within/typeset`. No source observations are edited.
+* `make journal` builds the [two-column article](publicacion/output/pdf/two-column.pdf) and [two-column supplement](publicacion/output/pdf/two-column-supplement.pdf) with IEEEtran using the same sources. The author and affiliation fields remain unspecified.
+* `make figures` uses the same TikZ code as the paper, the TeX preview package and Poppler's `pdftocairo` to export the four standalone [vector figures](publicacion/output/figures/). The PDFs embed the graphics directly. The Markdown links to the SVG copies.
+
+Supply `PYTHON=/absolute/path/to/python3.12` as a Make variable if that executable has another name. Use a native interpreter. With an existing Python 3.12 and NumPy 2.3.5 installation the following is an alternative analysis route without any installer or network call.
+
+```sh
+python3.12 publicacion/codigo/stats_test.py
+python3.12 publicacion/codigo/prior_wf.py
+python3.12 publicacion/codigo/analysis.py --output salidas/pareto/within/recomputed
+python3.12 publicacion/codigo/integrity.py tables
+python3.12 publicacion/codigo/independent_stats.py --tables salidas/pareto/within/recomputed
+python3.12 publicacion/codigo/ec6x_stats.py
+python3.12 publicacion/codigo/ec6x_crosscheck.py
+```
+
+## 2. Test the coder independently of music
+
+```sh
+make smoke
+```
+
+The test builds a synthetic RVQ1 bundle with two distinct prediction networks, the same mixing scheme (2), mode (4519) and stream grouping (0) as EC6X. It checks fast and scalar native libraries, the standalone writer and reader, state reset, a pinned output digest and rejection of corrupted and truncated streams. The weights and indices are artificial. This is a functional test with no empirical compression score. After installing NumPy 2.3.5 it runs without a network.
+
+Then test the matched branches separately.
+
+```sh
+make vectors
+```
+
+This builds the standalone C++17 reader and two library variants, generates deterministic synthetic tensors and tests six artificial examples. Check the 7,976 symbol distributions against [the vector manifest](publicacion/protocolo/test-vectors.json). The NumPy reference decoder uses its own parser, arithmetic decoder, integer kernels and history. It needs no ML framework. An additional `make dentro-x86` checks a scalar x86-64 standalone build on an Apple silicon Mac with Rosetta and a suitable SDK, after `make vectors`.
+
+## 3. Run a short end-to-end experiment from scratch
+
+Use Python 3.12, Make, a C++17 compiler, curl, an internet connection and enough space for the Python environments. `uv` is optional. On macOS install the Command Line Tools before compiling. Other systems need OpenSSL development headers for the native executable. All reported validations used Apple silicon. The analysis and reference implementation are portable Python. Installation of the full codec stack on a different OS or architecture has not been verified.
+
+```sh
+make quickstart
+```
+
+This sets up isolated environments, downloads the pinned public codec artifacts from their providers, checks every byte count and hash, constructs the codebook dictionaries and runs a paired check on deterministic tones and noise. The three representations use separate codec calls. The six small fits use PyTorch on CPU. Each trains for 16 updates, exports an integer predictor, writes an archive and recovers all bytes of its held segment with the standalone and independent readers. The checks include wrong weights and truncation.
+
+For your own audio, provide a non-silent stereo PCM WAV or FLAC with at least six seconds and three distinct consecutive portions. The input is read locally and is left unchanged. A single command also works from a fresh extraction.
+
+```sh
+make quickstart AUDIO="$PWD/example.flac"
+```
+
+Once the environments and dictionaries exist, `make own AUDIO="$PWD/example.flac"` avoids repeating setup. The last line prints a unique trial directory. The trial contains copies of transformed audio, predictors and reconstructed indices. It is private. Substituting the printed directory in the commands below repeats the reader check and then tests the study's measurement and analysis workflow on artificial indices.
+
+```sh
+make check-audio TRIAL="/absolute/path/to/trial"
+make pipeline-check TRIAL="/absolute/path/to/trial" WJOBS=2
+```
+
+The workflow test deliberately reuses the same short weights for mock seed slots. It exercises four simulated panels and malformed records, including missing observations, skewed timing order, a changed score and a mismatched restoration digest. Results from this check must never be treated as an additional experiment. The small adjacent-segment fit does not estimate generalization to artists.
+
+## 4. Full, expensive reproduction
+
+Before retrieving any recordings, check the [terms, credits and access notes](publicacion/data-rights.md). This route needs the original sources, the pinned version stack and an Apple silicon machine with MLX and Metal for the paired training. The short CPU trainer is a separate implementation used in section 3. It is not a replacement for the full schedule. Budget tens of GB of disk space, substantial memory per concurrent encoder and many hours on the reference workstation. Large ZIPs are accessed by verified ranges where available. If a provider no longer serves a matching object, an exact rerun may be blocked. Do not change the manifest or replace a recording to obtain a passing check.
+
+```sh
+make audit
+make quickstart
+make rerun-tree
+make prepare-corpus
+make make-indexes WJOBS=2
+make fit-models
+make compare-run
+make validate-models WJOBS=2
+make run-archives WJOBS=4
+make measure-cpu
+make results
+```
+
+Each step uses the same output root. The reproduction working copy is under `salidas/pareto/within/rerun`. The wrapper verifies the supplied inputs each time. It omits the original evaluation seal, fit records, measured files, processor data and outcome tables from the working copy. The new run writes its own records there, including a new local seal. Check `salidas/pareto/within/rerun/publicacion/resultados/tables` for its results. `make verify` in the original extraction must still pass. Do not manually point the low-level study targets at the supplied evidence.
+
+* `prepare-corpus` reconstructs the Jamendo partition, checks earlier data for overlap, reads the reserved files, selects label tracks using the fixed release decisions, verifies both formats when possible and repeats the overlap checks. The prior 63 screening excerpts have no scientific outcomes in this study. The label metadata snapshots and manual credit decisions are supplied. An update to a live catalogue is not used to select a different roster.
+* `make-indexes` regenerates all three target representations for every eligible training, development and evaluation recording. The code checks the corresponding hashes. Even the same model with a different numerical runtime can produce different indices. A mismatch is reported. Diagnose the environment and source before proceeding.
+* `fit-models` verifies the sealed recipes and fits 48 networks. Each completed fit has a digest-checked `done.json`. An interrupted, incomplete fit restarts at its original seed and preserves the partial directory. `validate-models` runs causal, scalar, standalone, NumPy and MLX/PyTorch graph checks before measurement.
+* `run-archives` seals the local deployments, individually reads every archive and audits the saved receipts. `measure-cpu` runs one process at a time with warm resident weights. Keep this machine free of competing jobs during that step. The clock excludes synthesis and disk reads. Individual files and timed pairs resume from separate validated receipts. Use `make status` to check for active locks before retrying a step.
+* `results` recomputes the complete paired estimates, intervals, decision, subset, depth, switch and CPU analyses for this new run. Compare with the original in `publicacion/resultados/tables`. Timing is inherently machine-dependent. Terminal tensor and deployed-model digests can be compared in the two `training.csv` files. A fresh evaluation hash also reflects local binary identity, fitted metadata, elapsed times and timestamp.
+
+If the default Python package installer cannot retrieve a version-pinned dependency, keep the exact error and environment. A nearby release is a protocol change. The default reader configuration uses C++17, disabled floating-point contraction and a common reader interface. The [original runtime inventory](publicacion/resultados/environment.json), [pinned model files](publicacion/protocolo/frozen-codecs.json) and [Python locks](laboratorio/pareto/locks/) identify the study machine and stack.
+
+After `fit-models`, `make compare-run` reads the regenerated containers and exported predictors. It checks source rosters, 2,769 fixed representations, all training conditions and the 48 deployed file digests against the new run's records. It then reports how many final tensors and deployments match the original, plus the largest absolute change in terminal development loss. This check uses no test scores. The report is `salidas/pareto/within/comparison.json`. Timing differences are expected. If the training conditions differ, the check fails. If only terminal parameters differ, the report preserves those differences. Do not choose a run by its effect size.
+
+The [EC6X replay instructions](publicacion/EC6X.md) describe a distinct branch from the same `make make-indexes` step. They also specify which checks are available without any private weights.
+
+## 5. Playback on the four collections
+
+After the [EC6X archive replay](publicacion/EC6X.md), run the commands below on the same workstation, using the same output root. Keep competing workloads off the machine. Both programs start from complete resident files. Both include waveform synthesis. Model initialization, loading and external validation are outside the timers.
+
+```sh
+make playback-prepare
+make playback-preflight
+make playback-measure
+make playback-status
+make playback-export
+```
+
+The first command reconstructs the historical LM archives and the development warm-up on authorized inputs if absent. It can take hours. Preflight requires 732 matching files plus the pinned weights and reference source. Measurement runs one paired process at a time. It saves a receipt after each pair, checks existing receipts, and warms both routes again on a restart. Resume with the same measurement command. A different machine or executable requires a fresh working directory. On a restricted Mac, `CPU_LABEL` can supply the verified chip name when the OS query is unavailable. Changing the protocol or benchmark invalidates the plan hash.
+
+Expect 366 first-pass pairs and 96 repeated pairs. Export writes to `salidas/pareto/within/pareto3/export`, separate from the shipped observations. See the [fixed schedule and decision rules](pareto/protocol.md) and [implementation](pareto/benchmark.py).
+
+## 6. Map of the evidence
+
+| Question | Primary evidence |
+|---|---|
+| What was fixed? | [Analysis](publicacion/protocolo/analysis.md), [training](publicacion/protocolo/entrenamiento.md), [sampling](publicacion/protocolo/collection.md), [additional label](publicacion/protocolo/transfer.md), [final seal](publicacion/protocolo/evaluation.json) |
+| Which files were eligible? | [Cohorts and fixed representation hashes](publicacion/resultados/cohorts/), [Pueblo Nuevo](publicacion/resultados/external/), [blocSonic](publicacion/resultados/transfer/) |
+| Did the fits match? | [Recipes](publicacion/protocolo/ajuste/), [48 deployments](publicacion/resultados/training.csv), [monitoring](publicacion/resultados/history.csv), [graph checks](publicacion/resultados/graph.csv) |
+| Were all codes read back? | [Development tests](publicacion/resultados/conformance.csv), [reference decoder checks](publicacion/resultados/independent.csv), [individual measurements](publicacion/resultados/primary/) |
+| Can results be reconstructed? | [Main estimates](publicacion/resultados/tables/main.csv), [decision](publicacion/resultados/tables/decision.json), [direct verification](publicacion/resultados/direct-audit.json), [all tables](publicacion/resultados/tables/) |
+| Does the EC6X saving transfer? | [Complete pairs](publicacion/resultados/ec6x/pairs.csv), [estimates](publicacion/resultados/ec6x/summary.csv), [sensitivity](publicacion/resultados/ec6x/sensitivity.csv), [separate decision](publicacion/resultados/ec6x/decision.json) and [fitting provenance](publicacion/resultados/ec6x/provenance.json) |
+| Which comparison gave 12.66%? | [Earlier contrasts](publicacion/resultados/previo/contrasts.csv) and [different playback endpoint](publicacion/resultados/previo/playback.csv) |
+| How does the reader work? | [Native kernels](publicacion/codigo/native/), [NumPy implementation](publicacion/codigo/reference_wf.py), [procedure](publicacion/codigo/evaluate.py) and [timing](publicacion/codigo/timing.py) |
+
+In `primary` the folders `external`, `replica`, `transfer` and `historical` denote Pueblo Nuevo, reserved Jamendo, blocSonic and the original Jamendo sample. Join `files.csv` to `levels.csv` on cohort, codec, id, seed, train and route. Retain `train == route` for the primary estimand. The remaining Pueblo Nuevo rows are the switch experiment. The paired CPU logs use arm, artist ID, codec, seed and repetition (zero is the first pass). Omitted historical timings are by design.
+
+The earlier reservation file in `06_pareto` is preserved byte-for-byte for its historical checksum. References there to unrelated exploratory projects, listening studies or prior targets are outside the paired study and some legacy links intentionally point outside this copy. The WF1 plans and the later EC6X validation protocol specify the comparisons performed here.

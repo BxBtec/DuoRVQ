@@ -18,6 +18,9 @@ help:
 	@echo 'make smoke             Test pooled coding with generated weights and indices'
 	@echo 'make serve             Preview index.html on loopback only'
 	@echo 'make playback-status   Inspect a local follow-up run without starting it'
+	@echo 'make playback-stats    Regenerate playback intervals and cross-check the decision'
+	@echo 'make playback-analyze  Analyze a complete local export separately from the study'
+	@echo 'make compare-audio     Verify a WAV/FLAC or generated signal with the frozen bundle'
 	@echo 'make verify            Check packaged files without downloads'
 	@echo 'make audit             Verify the protocol, fitting and measurement records offline'
 	@echo 'make ec6x-audit        Check the separate EC6X comparison with Meta'
@@ -46,7 +49,7 @@ table-env:
 .PHONY: vectors
 vectors: table-env dentro-lector
 	$(PARETO_OUT)/reader/bin/python $(WF)/vectors.py
-tables: table-env
+tables: table-env playback-stats
 	$(PARETO_OUT)/reader/bin/python $(WF)/stats_test.py
 	$(PARETO_OUT)/reader/bin/python $(WF)/prior_wf.py
 	$(PARETO_OUT)/reader/bin/python -u $(WF)/analysis.py --output $(WOUT)/recomputed
@@ -165,6 +168,22 @@ playback-status:
 playback-export:
 	$(PYTHON) pareto/benchmark.py export
 
+.PHONY: playback-audit playback-stats playback-analyze compare-env compare-audio
+playback-audit: report
+	$(PYTHON) pareto/test_study.py
+playback-stats: table-env
+	$(PARETO_OUT)/reader/bin/python pareto/study.py stats
+	$(PARETO_OUT)/reader/bin/python pareto/crosscheck.py
+playback-analyze: table-env
+	$(PARETO_OUT)/reader/bin/python pareto/study.py analyze
+	$(PARETO_OUT)/reader/bin/python pareto/crosscheck.py $(WOUT)/pareto3/export
+	$(PYTHON) pareto/render.py --local
+compare-env:
+	$(PYTHON) $(P)/environment.py venv
+compare-audio: dentro-lector
+	$(PYTHON) pareto/compare_audio.py --preflight
+	$(PPY) -u pareto/compare_audio.py
+
 .PHONY: smoke
 smoke: table-env dentro-lector
 	$(PARETO_OUT)/reader/bin/python pareto/smoke.py
@@ -174,7 +193,7 @@ PORT ?= 8764
 html:
 	$(PYTHON) pareto/render.py
 report:
-	$(PYTHON) pareto/evidence.py
+	$(PYTHON) pareto/study.py audit
 serve:
 	$(PYTHON) pareto/serve.py --port $(PORT)
 refresh-front:
@@ -184,4 +203,4 @@ dev-build: refresh-front serve
 prod-build: html serve
 
 .PHONY: check
-check: audit report html
+check: audit playback-audit html

@@ -1,7 +1,6 @@
 """Read immutable point measurements without PyTorch, NumPy, audio or a network."""
-import argparse, math, statistics, sys
+import math, statistics
 from collections import Counter
-from pathlib import Path
 import benchmark as b
 from common_wf import read, readcsv, sha, assertf
 
@@ -134,31 +133,23 @@ def old_summary(rows):
     return out
 
 
-def legacy_payload():
-    rows,models,machine=inputs()
-    history=original(rows)
-    cpu={x['id']:x for x in history}
-    pts=[cpu.get(r['id'],r) for r in archive_rows(rows)]
-    samples={key:dict(bytes=t) for key,t in old_summary(rows).items()}
-    earlier=dict(cpu=point(history,'cpu'),bytes=point(history,'bytes'))
-    samples['historical']['cpu']=earlier['cpu']
-    return dict(version=1,models=models,chip=machine['cpu'],records=pts,summary=samples,
-                historical=earlier,control=readcsv(b.RESULT/'previo/playback.csv'))
-
-
-def main():
-    d=legacy_payload()
-    s=d['summary']['validation']['bytes']
-    t=d['historical']['cpu']
-    m=d['models']
-    print('File savings on %d validation tracks %.6f%%' % (s['n'],s['gain']))
-    print('Historical playback medians on %d, LM %.6f s and EC6X %.6f s' %
-          (t['n'],t['lm_median'],t['ec6x_median']))
-    print('Installed predictor bytes LM %d EC6X %d, savings %.6f%%' %
-          (m['lm_bytes'],m['ec6x_bytes'],gain(m['lm_bytes'],m['ec6x_bytes'])))
-    print('Parameters LM %d EC6X %d. Four-head LM FP32 payload %d B.' %
-          (m['lm_parameters'],m['ec6x_parameters'],m['lm_four_fp32_bytes']))
-
-
-if __name__=='__main__':
-    main()
+def history_table(rows):
+    """Check the same timed subset for all four published systems in Table S15."""
+    old=original(rows)
+    subset={r['id'] for r in old}
+    timed=readcsv(b.RESULT/'previo/playback.csv')
+    observations=readcsv(b.RESULT/'previo/measurements.csv')
+    controls={}
+    assertf([r['profile'] for r in timed]==['LM','meta8','EC6P'],'S15 baselines')
+    for r in timed:
+        name=r['profile']
+        arm=[q for q in observations if q['profile']==name]
+        measured=[q for q in arm if q['playback_cpu']]
+        assertf(len(arm)==128 and len(measured)==int(r['artists'])==12 and
+                len({q['id'] for q in arm})==128 and {q['id'] for q in measured}==subset,'S15 subset')
+        mean=sum(int(q['bytes']) for q in arm)/128
+        med=statistics.median(float(q['playback_cpu']) for q in measured)
+        assertf(mean==float(r['mean_bytes']) and med==float(r['playback_median_s']) and
+                {q['predictor_bytes'] for q in arm}=={r['predictor_bytes']},'S15 control')
+        controls[name]=dict(mean_bytes=mean,median_s=med,predictor_bytes=int(r['predictor_bytes']))
+    return dict(controls=controls, cpu=point(old,'cpu'), bytes=point(old,'bytes'))

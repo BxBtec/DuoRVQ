@@ -37,7 +37,7 @@ In `pairs.csv`, `reference` and `ec6x_restored` hash the original and recovered 
 
 ## Full replay with authorized inputs
 
-The commands below are run from a fresh extraction of the review ZIP. First complete the source preparation and fixed-index steps in the [review instructions](../README.md) through `make make-indexes`, using the same output root throughout. Then run the following.
+Run the commands from the project root. Complete Section 4 of the [reproduction guide](../REPRODUCE.md) through `make make-indexes`, using the same output root throughout. Then run the following.
 
 ```sh
 make ec6x-recipes

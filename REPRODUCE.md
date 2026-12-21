@@ -14,16 +14,16 @@ Run the commands from the repository root in a Unix shell. Use Make serially for
 * To test the two-predictor coding path, run `make smoke`. NumPy and a C++17 compiler are needed. Section 2 covers independent tests of the six matched routes.
 * For an audio round trip with short training, see Section 3. This exercises the matched-study pipeline. It does not produce the predictor in Table 13.
 * For the actual EC6X bundle, use Section 4 through `make make-indexes` followed by the [four-stage EC6X recipe](publicacion/EC6X.md). The [playback protocol](pareto/protocol.md) uses those same inputs. The two code paths share a synthesizer.
-* The original 12-track CPU measurements are in [Table S15](publicacion/supplement.md). The new timing protocol is a follow-up to the paper. Its measurements are separate from WF1 and from Table 13.
+* To check the follow-up on all 366 tracks, see the [P1 report](pareto/results/REPORT.md) and run `make playback-stats`. The original 12-track CPU measurements in [Table S15](publicacion/supplement.md) and the WF1 reader timings are different experiments.
 
 ## 1. Audit without recordings or model downloads
 
 ```sh
-make verify
-make audit
+make check
 make tables
 ```
 
+* `check` combines the integrity and study audits, the P1 receipt checks including negative tests, and a byte comparison of [index.html](index.html) with a newly rendered copy. It verifies the nonrandom quantities in the tables and dashboard. Run `make playback-stats` or `make tables` to recalculate the intervals.
 * `verify` uses Python 3.12 and the standard library to verify SHA-256 for each shipped file against `SHA256SUMS`. This detects changes relative to the manifest. It does not authenticate a sender.
 * `audit` also verifies the local protocol locks, pair matching, crop and randomness traces, split identities, per-archive receipts, decision inputs and timing order. Expect 24 matching pairs, 20,544 archive records and 14,880 timed reads. It also checks 238 EC6X validation pairs and their 128 historical controls. A receipt comparison cannot independently decode files absent from this package.
 * `tables` installs only the small analysis environment (pinned NumPy). It tests the estimator, recomputes the exploratory table, computes all eight WF1 statistical tables, compares their numeric fields to the supplied tables and repeats the primary calculations using direct resampled indexing. The EC6X tables and their separate decision are cross-checked by cluster multiplicities. The decisions and all cells must agree. The comparison tolerates tiny floating-point differences of 10⁻⁸ absolute or 10⁻¹⁰ relative. Results are under `salidas/pareto/within/recomputed`.
@@ -41,7 +41,11 @@ python3.12 publicacion/codigo/integrity.py tables
 python3.12 publicacion/codigo/independent_stats.py --tables salidas/pareto/within/recomputed
 python3.12 publicacion/codigo/ec6x_stats.py
 python3.12 publicacion/codigo/ec6x_crosscheck.py
+python3.12 pareto/study.py stats
+python3.12 pareto/crosscheck.py
 ```
+
+The [P1 analysis](pareto/study.py) sums integer nanoseconds before converting to seconds. Its bootstrap uses paired indexing. The [second implementation](pareto/crosscheck.py) builds cluster-frequency matrices and interpolates the sorted resamples independently. They check 67 estimates including linked performers, decoder order, repeat sensitivities and a strict positivity check on each adjusted lower limit. A tie in any of the six totals or a zero lower limit fails the joint rule.
 
 ## 2. Test the coder independently of music
 
@@ -83,6 +87,21 @@ make pipeline-check TRIAL="/absolute/path/to/trial" WJOBS=2
 ```
 
 The workflow test deliberately reuses the same short weights for mock seed slots. It exercises four simulated panels and malformed records, including missing observations, skewed timing order, a changed score and a mismatched restoration digest. Results from this check must never be treated as an additional experiment. The small adjacent-segment fit does not estimate generalization to artists.
+
+### Check EC6X on a single input
+
+This path needs either an authorized copy of the exact EC6X bundle or the matching rebuild described in Section 4. Without this bundle use `make smoke` for an artificial two-expert test or `make quickstart` for the short WF1 experiment.
+
+```sh
+make compare-env
+make ec6x-weights
+make compare-audio
+make compare-audio AUDIO="/absolute/path/to/stereo.wav"
+```
+
+`compare-env` sets up the pinned EnCodec environment. `ec6x-weights` retrieves the two published EnCodec checkpoints. It does not download EC6X. The check verifies the complete expected SHA-256 of `salidas/pareto/models/final_pair320.rvq` against [plan.json](pareto/plan.json). It never substitutes a newly trained model with different bytes.
+
+With no input the program generates 18 seconds of tones and filtered noise. With a stereo WAV or FLAC it uses the central whole seconds up to 180 s, resampled to 48 kHz with the study's level cap and PCM conversion. It compares both complete files, the recovered fixed container, the indices and scales passed to synthesis, and the float32 output digest. The [program](pareto/compare_audio.py) keeps the archives in memory and adds no measurements to P1.
 
 ## 4. Full, expensive reproduction
 
@@ -126,11 +145,14 @@ make playback-preflight
 make playback-measure
 make playback-status
 make playback-export
+make playback-analyze
 ```
 
 The first command reconstructs the historical LM archives and the development warm-up on authorized inputs if absent. It can take hours. Preflight requires 732 matching files plus the pinned weights and reference source. Measurement runs one paired process at a time. It saves a receipt after each pair, checks existing receipts, and warms both routes again on a restart. Resume with the same measurement command. A different machine or executable requires a fresh working directory. On a restricted Mac, `CPU_LABEL` can supply the verified chip name when the OS query is unavailable. Changing the protocol or benchmark invalidates the plan hash.
 
-Expect 366 first-pass pairs and 96 repeated pairs. Export writes to `salidas/pareto/within/pareto3/export`, separate from the shipped observations. See the [fixed schedule and decision rules](pareto/protocol.md) and [implementation](pareto/benchmark.py).
+Expect 366 first-pass pairs and 96 repeated pairs. Export writes to `salidas/pareto/within/pareto3/export`, separate from the shipped observations. `playback-analyze` builds new summaries, an independent check, a local `REPORT.md` and a separate `index.html` there. The portable local page uses that run's measurements. The local report links back to the checked-out plans, manifests and instructions using relative paths.
+
+For a clean replay, use the source preparation and archive steps in Section 4. An isolated analysis of the shipped [timings](pareto/results/timings.csv) only needs `make playback-stats`. No command can recover the underlying audio from these timing rows. See the [fixed schedule and decision rules](pareto/protocol.md) and [implementation](pareto/benchmark.py).
 
 ## 6. Map of the evidence
 
@@ -142,6 +164,7 @@ Expect 366 first-pass pairs and 96 repeated pairs. Export writes to `salidas/par
 | Were all codes read back? | [Development tests](publicacion/resultados/conformance.csv), [reference decoder checks](publicacion/resultados/independent.csv), [individual measurements](publicacion/resultados/primary/) |
 | Can results be reconstructed? | [Main estimates](publicacion/resultados/tables/main.csv), [decision](publicacion/resultados/tables/decision.json), [direct verification](publicacion/resultados/direct-audit.json), [all tables](publicacion/resultados/tables/) |
 | Does the EC6X saving transfer? | [Complete pairs](publicacion/resultados/ec6x/pairs.csv), [estimates](publicacion/resultados/ec6x/summary.csv), [sensitivity](publicacion/resultados/ec6x/sensitivity.csv), [separate decision](publicacion/resultados/ec6x/decision.json) and [fitting provenance](publicacion/resultados/ec6x/provenance.json) |
+| How does the released LM compare on all three costs? | [P1 report](pareto/results/REPORT.md), [clock readings](pareto/results/timings.csv), [bounds](pareto/results/summary.csv), [checks](pareto/results/robustness.csv), [inventory](pareto/results/models.json) and [joint decision](pareto/results/decision.json) |
 | Which comparison gave 12.66%? | [Earlier contrasts](publicacion/resultados/previo/contrasts.csv) and [different playback endpoint](publicacion/resultados/previo/playback.csv) |
 | How does the reader work? | [Native kernels](publicacion/codigo/native/), [NumPy implementation](publicacion/codigo/reference_wf.py), [procedure](publicacion/codigo/evaluate.py) and [timing](publicacion/codigo/timing.py) |
 

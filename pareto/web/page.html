@@ -37,17 +37,22 @@ DuoRVQ</a>
 <div class="chart-head row"><div data-i="dimension"></div><div class="key meta">Meta <span>EnCodec LM</span></div><div class="key duo">DuoRVQ <span>EC6X</span></div><div class="head-ruler" data-i="scale"></div><div data-i="reduction"></div></div>
 <div id="metrics"></div>
 <div class="reading"><div id="score" aria-hidden="true"></div><div aria-live="polite"><strong id="verdict"></strong><p id="scope"></p></div><a id="reveal" href="#account"></a></div>
+<div id="throughput"></div>
 </section>
 <section id="library" aria-labelledby="lib-title">
 <div class="section-tag"><span>01</span><span data-i="library"></span></div>
 <div class="intro"><h2 id="lib-title" data-i="libtitle"></h2><p id="lib-note"></p></div>
 <div class="matrix" id="matrix"></div>
 <p class="foot" id="ci-note"></p>
+<details id="intervals"><summary data-i="uncertainty"></summary>
+<p id="confidence"></p><div id="bands"></div><p id="sensitivity"></p></details>
 </section>
 <section id="inspect" aria-labelledby="bytrack">
 <div class="section-tag"><span>02</span><span data-i="files"></span></div>
 <div class="intro"><h2 id="bytrack" data-i="inspect"></h2><p id="chart-note"></p></div>
-<div class="plot-head"><strong id="plot-set"></strong><button class="download" id="csv"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4"/></svg><span data-i="download"></span></button></div>
+<div class="plot-head"><strong id="plot-set"></strong>
+<div class="plot-mode"><button id="scatter" data-i="scatter" aria-pressed="true"></button><button id="bars" data-i="bars" aria-pressed="false"></button></div>
+<button class="download" id="csv"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4"/></svg><span data-i="download"></span></button></div>
 <div class="plot"><svg id="plot" role="img" aria-labelledby="chart-note"></svg></div>
 <div class="scrub"><button id="prev" aria-label="Anterior">←</button><input id="rank" type="range" min="1" value="1" aria-label="Pista"><button id="next" aria-label="Siguiente">→</button></div>
 <div class="track" id="track" aria-live="polite"></div>
@@ -61,8 +66,8 @@ DuoRVQ</a>
 <div class="section-tag"><span>04</span><span data-i="method"></span></div>
 <div class="intro"><h2 id="method-title" data-i="methodtitle"></h2><p data-i="methodlead"></p></div>
 <div id="notes"></div>
-<div class="recipe"><span data-i="verify"></span><code id="command">make verify audit</code><button id="copy" data-i="copy"></button></div>
-<div id="links"><a href="publicacion/output/pdf/within-frame.pdf" data-i="paper"></a><a href="publicacion/output/pdf/supplement.pdf" data-i="supplement"></a><a href="pareto/protocol.md" data-i="protocol"></a><a href="REPRODUCE.md" data-i="steps"></a></div>
+<div class="recipe"><span data-i="verify"></span><code id="command">make check playback-stats</code><button id="copy" data-i="copy"></button></div>
+<div id="links"><a href="pareto/results/REPORT.md" data-i="study"></a><a href="publicacion/output/pdf/within-frame.pdf" data-i="paper"></a><a href="publicacion/output/pdf/supplement.pdf" data-i="supplement"></a><a href="pareto/protocol.md" data-i="protocol"></a><a href="REPRODUCE.md" data-i="steps"></a></div>
 </section>
 </main>
 <footer><div class="wrap"><span>DuoRVQ · EC6X</span><span data-i="offline"></span><a href="#top" data-i="top"></a></div></footer>

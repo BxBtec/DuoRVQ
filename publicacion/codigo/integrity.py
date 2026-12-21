@@ -7,7 +7,7 @@ def check_documents(manifest):
     # Check only new study documents. Historical plans intentionally retain
     # references to old local artifacts outside the current package.
     files=[ROOT/'README.md', ROOT/'REPRODUCE.md', ROOT/'NOTICE.md',F/'paper.md',F/'supplement.md',F/'EC6X.md',F/'data-rights.md']
-    files+=list(PROTO.glob('*.md'))
+    files+=list(PROTO.glob('*.md'))+[ROOT/'pareto/results/REPORT.md',ROOT/'pareto/protocol.md']
     n=0
     for p in files:
         body=p.read_text(encoding='utf-8')

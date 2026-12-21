@@ -1,0 +1,35 @@
+{
+  "device": "d1b8caa5fba1e684e0129074b2dc653c138617d97e0e2c87b4a123e796afb8f5",
+  "end": "2026-12-21T11:13:57+00:00",
+  "first_pairs": 366,
+  "models": "13caf03d87b2224e36cd4fa106c7c175078d07e6559c8762f9c1d4553e06c52d",
+  "plan": "9239673de8aaba75c6afab5c39e18a59fee604d601baaeb7d351442e683f37a8",
+  "positive_lower_limits": {
+    "external": {
+      "bytes": true,
+      "cpu": true
+    },
+    "replica": {
+      "bytes": true,
+      "cpu": true
+    },
+    "transfer": {
+      "bytes": true,
+      "cpu": true
+    }
+  },
+  "receipts": "a6cd31026b7408ac735bae875682eb154d6cba661787c8f36f6e798bd791bcb5",
+  "repeated_tracks": 48,
+  "smaller_distributed_predictor": true,
+  "start": "2026-12-21T02:53:38+00:00",
+  "strictly_smaller_totals": {
+    "external": true,
+    "historical": true,
+    "replica": true,
+    "transfer": true,
+    "validation": true
+  },
+  "supported": true,
+  "verified_outputs": 924,
+  "warmup": "c06a5a4e5affe8c3e7b1bbc4e09cba03148e5bd6db50689df615f87db6cfa7da"
+}

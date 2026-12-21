@@ -2,47 +2,46 @@
 
 **An exact entropy recoder for EnCodec 48 kHz stereo.** DuoRVQ is the project name for the two-predictor profile **EC6X** in *When does within-frame context save bits in neural audio recoding?* The reference is Meta’s released EnCodec 0.1.1 language model with entropy coding enabled. Both systems deliver the same EnCodec indices, scales and reconstructed float32 samples. The base codec is lossy relative to the source recording.
 
-[Paper · § 9](publicacion/paper.md) · [PDF](publicacion/output/pdf/within-frame.pdf) · [Supplement · S11](publicacion/supplement.md) · [Reproduction guide](REPRODUCE.md) · [Terms and credits](publicacion/data-rights.md)
+[Playback results](pareto/results/REPORT.md) · [Paper · § 9](publicacion/paper.md) · [PDF](publicacion/output/pdf/within-frame.pdf) · [Supplement · S11](publicacion/supplement.md) · [Reproduction guide](REPRODUCE.md) · [Terms and credits](publicacion/data-rights.md)
 
 ## Explore the comparison
 
 Open [index.html](index.html) **locally** in a browser. The self-contained report works offline, switches between Spanish and English, and exports per-track CSVs. GitHub’s source view displays the HTML as code. Alternatively, run `make serve` and open [the local preview](http://127.0.0.1:8764). Only the report and its linked documents are served.
 
-### File size at identical reconstruction
+### Three costs at identical EnCodec reconstruction
 
-| Collection | Excerpts | Official LM · bytes | EC6X · bytes | Reduction |
-|---|---:|---:|---:|---:|
-| Original Jamendo, historical | 128 | 12,038,414 | 10,297,737 | 14.46% |
-| Reserved Jamendo | 127 | 12,150,750 | 10,508,315 | 13.52% |
-| Pueblo Nuevo | 62 | 5,910,374 | 5,169,984 | 12.53% |
-| blocSonic | 49 | 5,040,721 | 4,516,512 | 10.40% |
-| **Three validation collections** | **238** | **23,101,845** | **20,194,811** | **12.58%** |
+Across **238 validation tracks**, the measured reductions were **12.58% in file bytes**, **49.29% in CPU time** and **42.84% in installed predictor bytes**. EC6X produced a smaller file and needed less CPU on 238 of 238 tracks. All three validation collections passed the joint rule.
 
-Each file contains the central 180 seconds of one recording. EC6X used fewer bytes on all 238 validation tracks. The aggregate reduction is the difference in total bytes divided by the official LM total. Original Jamendo and model weights are excluded. The [paired rows](publicacion/resultados/ec6x/pairs.csv), [intervals](publicacion/resultados/ec6x/summary.csv) and [selection history](publicacion/EC6X.md) document the separate system comparison.
+| Collection | Tracks | File totals, LM → EC6X (B) | File saving | CPU saving | Elapsed saving |
+|---|---:|---:|---:|---:|---:|
+| Original Jamendo, historical | 128 | 12,038,414 → 10,297,737 | 14.46% | 50.29% | 50.29% |
+| Reserved Jamendo | 127 | 12,150,750 → 10,508,315 | 13.52% | 49.25% | 49.21% |
+| Pueblo Nuevo | 62 | 5,910,374 → 5,169,984 | 12.53% | 49.34% | 49.31% |
+| blocSonic | 49 | 5,040,721 → 4,516,512 | 10.40% | 49.33% | 49.31% |
+| **Three validation sets** | **238** | **23,101,845 → 20,194,811** | **12.58%** | **49.29%** | **49.25%** |
 
-### Playback and weights
-
-In the earlier [12-track playback benchmark](publicacion/supplement.md#s11-earlier-controls-and-system-validation), medians for a three-minute track were **37.28 s** of process CPU for the official LM and **21.34 s** for EC6X, down **42.75%**. This includes synthesis, with one thread, warm models and files already in memory. All 12 paired tracks were smaller and faster. The [full-panel follow-up](pareto/protocol.md) is separate from this historical result.
+All excerpts last 180 seconds. On Apple M5 Max, mean validation decoding time through synthesis was **42.99 → 21.80 CPU seconds** and **43.08 → 21.86 elapsed seconds** per excerpt. Files and models were in memory, with one CPU thread. Totals exclude original Jamendo and repeats. The [P1 report](pareto/results/REPORT.md) gives intervals, order checks and repeated reads. The file-size results in [Table 13](publicacion/paper.md) predate this timing follow-up.
 
 | Predictor accounting | Official LM | EC6X |
 |---|---:|---:|
 | Installed predictor file | 35,981,157 B | 20,568,304 B |
-| Including the same EnCodec checkpoint | 112,318,246 B | 96,905,393 B |
+| With the same EnCodec checkpoint | 112,318,246 B | 96,905,393 B |
 | Learned scalar parameters | 8,986,584 | 19,901,816 |
 
-EC6X uses **42.84% fewer installed predictor bytes**. Its two networks have more parameters, with quantized matrices. The published LM supports 16 levels. Counting only the transformer and four active heads at 6 kb/s gives a hypothetical FP32 tensor payload of **16,226,784 B**. That narrower budget is smaller than EC6X. The [inventory](pareto/results/models.json) lists all LM tensor shapes and both deployed experts.
+**The comparison depends on what ships.** EC6X uses two networks with quantized matrices and more parameters. The published LM includes 16 levels. Counting only the transformer and the four levels used at 6 kb/s gives **16,226,784 B** of FP32 tensors, less than EC6X. That estimate is hypothetical. The [inventory](pareto/results/models.json) records all tensor shapes.
 
-These comparisons concern the released implementation and measured hardware. A native C++ reader and a Python/PyTorch reference have different implementation costs. A pairwise win neither establishes a global Pareto frontier nor isolates the benefit of current-frame conditioning. The primary matched study, **WF1**, separately tests that mechanism across EnCodec, SpectroStream and MOSS Nano.
+**This is a pairwise result.** The EC6X reader uses C++ and the reference uses Python/PyTorch. On the [earlier 12-track subset](publicacion/supplement.md#s11-earlier-controls-and-system-validation), a local integer port had a lower CPU median than EC6X (12.51 vs 21.34 s) and smaller weights, with larger files on average. The evidence cannot establish a global Pareto frontier or isolate the effect of within-frame context. The primary matched study, **WF1**, tests that mechanism separately across EnCodec, SpectroStream and MOSS Nano.
 
 ## Start here
 
 ```sh
 make check      # Offline integrity, study evidence and dashboard. Python 3.12 and Make.
+make playback-stats  # Recompute 50,000 paired bootstrap draws per panel and cross-check P1.
 make smoke      # Two synthetic experts, scalar and optimized C++17 readers, NumPy.
 make tables     # Repeat the numerical analyses with pinned NumPy.
 ```
 
-The [reproduction guide](REPRODUCE.md) covers setup, statistical checks, paper builds, training and full evaluation. `make quickstart` downloads the base codecs and runs the short matched-study test, **not** the EC6X fit. Follow the [EC6X recipe](publicacion/EC6X.md) for the four original training stages, archive reconstruction and the official baseline. Exact retraining depends on the pinned numerical environment.
+The [reproduction guide](REPRODUCE.md) covers setup, statistical checks, paper builds, training and full evaluation. `make quickstart` downloads the base codecs and runs the short matched-study test. `make compare-audio` checks a single input with an authorized or rebuilt EC6X bundle. Follow the [EC6X recipe](publicacion/EC6X.md) for the four original training stages, archive reconstruction and the official baseline. Exact retraining depends on the pinned numerical environment.
 
 * [pareto/](pareto/) contains the portable report, model accounting, two-expert smoke test and follow-up playback tools.
 * [publicacion/](publicacion/) contains the paper, supplement, fixed plans, source manifests and observations. [laboratorio/pareto/](laboratorio/pareto/) contains codec, export and training code. [06_pareto/](06_pareto/) preserves the initial partitions.

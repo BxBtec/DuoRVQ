@@ -1,8 +1,10 @@
 """Render a portable HTML report. All fonts, styles, data and plots work offline."""
-import argparse, json, re
+import argparse, json
 from pathlib import Path
 import evidence as e
-from benchmark import ROOT, HERE, put, hashb
+import study
+import report
+from benchmark import ROOT, HERE, RUN, put, hashb
 from common_wf import assertf
 
 
@@ -22,12 +24,21 @@ def render(data):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--dest',type=Path)
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--dest',type=Path)
+    mode.add_argument('--local',action='store_true',help='Use an independently measured local export')
     args=parser.parse_args()
-    payload=e.legacy_payload()
+    if args.local:
+        args.dest=RUN/'export'/'index.html'
+        assertf(args.dest.resolve()!=(ROOT/'index.html').resolve(),'Do not replace reference HTML')
+    payload=study.validated(RUN/'export' if args.local else e.DATA)
+    payload['local']=args.local
     body=render(payload)
-    if args.dest: put(args.dest,body)
-    else: assertf((ROOT/'index.html').read_bytes()==body,'HTML and measurements differ')
+    if args.dest:
+        put(args.dest,body)
+    else:
+        assertf((ROOT/'index.html').read_bytes()==body,'HTML and measurements differ')
+        assertf(report.readme(payload) in (ROOT/'README.md').read_text(),'README and measurements differ')
     print('Portable report',len(body),'bytes',hashb(body))
 
 

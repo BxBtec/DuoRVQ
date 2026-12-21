@@ -1,0 +1,39 @@
+{
+  "spec": {
+    "bitrate_kbps": 320,
+    "bootstrap": {
+      "draws": 50000,
+      "seed": 20261221
+    },
+    "group": 0,
+    "inputs": {
+      "08_formatos/base.py": "3f2f536a5e281f10b5583ada0f8b076203c167eb9059407e0747a92aa128fc9e",
+      "08_formatos/plan.md": "91b6fdb4bbf74e021e11cd2f9efa74603283e47e8edcbebdcc46c8cd21eba1aa",
+      "08_formatos/preparar.py": "9981806f65a756b09b491ab68eca9e2cb6dddf29156114a73f3f0eff2bc69c2b",
+      "08_formatos/resultados/fuentes.csv": "4f7701a605e7fdf16acb720848428c47a6e78cdbcd856cda5be14587739c36f0",
+      "laboratorio/pareto/recode.py": "896feb7e8417894ebbaceaf2270e8e4030759797508df6c395b526097395a895",
+      "laboratorio/pareto/streams.py": "a9e55270b4e8b5fdea91bceafaff395950084833bf2e02985c808ef888226642",
+      "pareto/benchmark.py": "2f8a31ab94992a6b0746051c19ce149a956f5a8bbeec55aeaea79ebed213f566",
+      "pareto/mp3/protocol.md": "127d790f21832355e23b977d4110da2733663cabcb4c17707262bdb04ddbbcd2",
+      "pareto/mp3_measure.py": "072f69d05a8b219662140ea05ec0f00c407d70e55e422761534f2901150cd9ff",
+      "pareto/mp3_panel.py": "465dfc64423c98c5be6f75e12669435d0a0aa275f9ddfabdee7c5ffe08145740",
+      "pareto/plan.json": "9239673de8aaba75c6afab5c39e18a59fee604d601baaeb7d351442e683f37a8",
+      "publicacion/codigo/common_wf.py": "74af4427758819538e4d58cd556dbeeffe0f0f3b2cf25a4c9ce60e4ff98218e5",
+      "publicacion/codigo/ec6x_data.py": "e253bdc242b9dcd344a8e0815ec576430b3b709dd07c0dcf55ee45d914edaf86",
+      "publicacion/codigo/ec6x_meta.py": "acd84d64c8a8d85dbd4497c5ff3bd9cfd7f9bb17f0f938041d580f8c4db290ee",
+      "publicacion/resultados/ec6x/pairs.csv": "761c4dd9c2e55eddd229b8cf5f492e70b04d137176e5bd08f99a457241c4a554",
+      "publicacion/resultados/external/sources.csv": "029aad53a7364faf725e57580027336f3ca585c6985275daa58d0c2c1396f255"
+    },
+    "mode": 4519,
+    "models": {
+      "ec6x": "129998de5e5d5029247ee244925a371b75bea01773366f726038d5122d65372f",
+      "lm": "7add9fc31576e8ead38fe21256617c257bb356b12b589bcc7dc2e3ed022e6225",
+      "shared": "7e698e3eb4399126705ace95fd10d59cfdfdfc92e741787b0d6af0da81bc0961"
+    },
+    "n": 20,
+    "schedule": "cd30be2e356fb2d044ee2e410a2bdb38fee8c8cb8467fd34ebc6f0aece37c90b",
+    "seconds": 180,
+    "study": "DuoRVQ-P2"
+  },
+  "utc": "2026-12-21T12:06:03+00:00"
+}

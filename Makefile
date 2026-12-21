@@ -19,6 +19,11 @@ help:
 	@echo 'make serve             Preview index.html on loopback only'
 	@echo 'make playback-status   Inspect a local follow-up run without starting it'
 	@echo 'make playback-stats    Regenerate playback intervals and cross-check the decision'
+	@echo 'make mp3-stats         Recalculate the P2 source-format comparison and SS pilot'
+	@echo 'make mp3-rebuild       Rebuild the paired tables from raw measurement records'
+	@echo 'make mp3-input         Test source conversion on generated or supplied WAV/FLAC'
+	@echo 'make mp3-own           Run that check through both systems with verified weights'
+	@echo 'make mp3-status        Inspect a P2 replay on authorized recordings'
 	@echo 'make playback-analyze  Analyze a complete local export separately from the study'
 	@echo 'make compare-audio     Verify a WAV/FLAC or generated signal with the frozen bundle'
 	@echo 'make verify            Check packaged files without downloads'
@@ -49,7 +54,7 @@ table-env:
 .PHONY: vectors
 vectors: table-env dentro-lector
 	$(PARETO_OUT)/reader/bin/python $(WF)/vectors.py
-tables: table-env playback-stats
+tables: table-env playback-stats mp3-stats
 	$(PARETO_OUT)/reader/bin/python $(WF)/stats_test.py
 	$(PARETO_OUT)/reader/bin/python $(WF)/prior_wf.py
 	$(PARETO_OUT)/reader/bin/python -u $(WF)/analysis.py --output $(WOUT)/recomputed
@@ -198,9 +203,52 @@ serve:
 	$(PYTHON) pareto/serve.py --port $(PORT)
 refresh-front:
 	$(PYTHON) pareto/render.py --dest index.html
-refresh-back: report
+refresh-back: report mp3-audit
 dev-build: refresh-front serve
 prod-build: html serve
 
 .PHONY: check
-check: audit playback-audit html
+check: audit playback-audit mp3-audit html
+
+# P2 uses a separate working directory. The P1 measurements never change.
+.PHONY: mp3-sources mp3-measure mp3-status mp3-export mp3-clock mp3-clock-export
+mp3-sources:
+	$(PPY) -u pareto/mp3_measure.py source-test
+mp3-measure: dentro-lector
+	$(PPY) -u pareto/mp3_measure.py measure --jobs $(WJOBS)
+mp3-status:
+	$(PPY) -u pareto/mp3_measure.py status
+	$(PYTHON) -u pareto/mp3_clock.py status
+mp3-export:
+	$(PPY) -u pareto/mp3_measure.py export
+mp3-clock: dentro-lector
+	$(PPY) -u pareto/mp3_clock.py measure
+mp3-clock-export:
+	$(PPY) -u pareto/mp3_clock.py export
+
+.PHONY: mp3-audit mp3-stats mp3-rebuild mp3-analyze mp3-probe ss-format
+mp3-audit:
+	$(PYTHON) -B pareto/mp3_stats.py audit
+	$(PYTHON) -B pareto/mp3_tests.py
+	$(PYTHON) -B pareto/mp3_snapshot.py
+mp3-stats: table-env
+	$(PARETO_OUT)/reader/bin/python pareto/mp3_stats.py stats
+	$(PARETO_OUT)/reader/bin/python pareto/mp3_crosscheck.py
+mp3-rebuild: table-env
+	$(PARETO_OUT)/reader/bin/python pareto/mp3_snapshot.py --generate
+mp3-analyze: table-env
+	$(PARETO_OUT)/reader/bin/python pareto/mp3_stats.py analyze
+	$(PARETO_OUT)/reader/bin/python pareto/mp3_crosscheck.py $(WOUT)/mp3-duo/export
+mp3-probe:
+	$(PYTHON) -B pareto/mp3_sources.py --probe
+ss-format: dentro-lector
+	$(MAKE) -C 08_formatos PARETO_OUT="$(abspath $(PARETO_OUT))" JOBS="$(WJOBS)" pilot
+
+.PHONY: mp3-input mp3-own mp3-lossless-check
+mp3-lossless-check:
+	$(PPY) -u pareto/mp3_own.py --check-formats
+mp3-input:
+	$(PPY) -u pareto/mp3_own.py --input-only
+mp3-own: dentro-lector
+	$(PYTHON) -B pareto/compare_audio.py --preflight
+	$(PPY) -u pareto/mp3_own.py

@@ -12,7 +12,7 @@ class Appendix(Paper):
     subject='Supplementary material for '+Paper.subject
     prefix='S'
     source_file='supplement.in.md'
-    expected_pages=12
+    expected_pages=15
     expected_figures=0
     byline=Paper.subject
 
@@ -155,6 +155,8 @@ class Details(Study):
         import ec6x_paper
         tables['playback'].cells.append(ec6x_paper.playback(self.proof))
         tables['ec6x_detail']=ec6x_paper.detail(self.proof)
+        import format_paper
+        tables.update(format_paper.extra_tables(self.proof))
         return tables
     def content(self):
         needed=['framing_note','stamp','decision_note','graph_note','training_note','rerun_note']
@@ -173,6 +175,8 @@ class Details(Study):
                   f"{field(p,'treatment_sum',0)}, a saving of {field(p,'saving_pct')}% over 128 recordings."))
         import ec6x_paper
         values.update(ec6x_paper.text(self.proof,extra=True))
+        import format_paper
+        values.update(format_paper.text(self.proof,extra=True))
         if self.proof:
             for k in needed:values[k]='〈Awaiting locked measurements.〉'
             return values
@@ -206,7 +210,7 @@ def main():
     content=Appendix(Details(a.tables,a.proof)).generate()
     target=F/'supplement.md'
     if a.check and target.read_text()!=content[0]:raise ValueError('Supplement differs')
-    pdf=build(d,content,not a.proof,pages_expected=12,stem='supplement')
+    pdf=build(d,content,not a.proof,pages_expected=Appendix.expected_pages,stem='supplement')
     final=F/'output/pdf/supplement.pdf'
     if a.record:
         target.write_text(content[0])

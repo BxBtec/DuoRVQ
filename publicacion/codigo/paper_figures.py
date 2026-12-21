@@ -143,5 +143,44 @@ def depth(study):
                 elements.append(node(x,.27,str(j),'slate',8.2))
     return Figure(title,frame(elements,4.1),note,alt)
 
+def source_change(study):
+    from format_paper import data
+    title='Each recording before and after an MP3 round trip'
+    note=('Each line joins the two savings for one recording. Copper marks an initial loss. Both plots use the same '
+          'vertical scale. Some lines overlap. Table S19 lists all paired values.')
+    h=5.25
+    if study.proof:
+        return Figure(title,frame([rect(.01,.01,16.3,5.2,'mist'),node(8.1,2.6,'Estimates pending')],h),note,'')
+    tracks=data()['tracks']
+    limits=[abs(t[k]) for t in tracks for k in ('original_pct','mp3_pct','ss_wav_pct','ss_mp3_pct')]
+    extent=5*ceil(max(limits)/5)
+    def y(v):
+        return 2.55+1.92*v/extent
+    parts=[]
+    for i,(head,a,b) in enumerate([('DuoRVQ vs. the EnCodec LM','original_pct','mp3_pct'),
+                                    ('Current vs. Past in SpectroStream','ss_wav_pct','ss_mp3_pct')]):
+        x=1.26+i*8.22
+        w=6.61
+        parts.append(rect(x,.61,w,3.88,'mist',roundcorner=1.4))
+        parts.append(node(x+w/2,4.96,head,'ink',9.7,'center',True))
+        for tick in range(-20,21,10):
+            parts.extend([line(x,y(tick),x+w,y(tick),'slate' if tick==0 else 'edge',
+                               .74 if tick==0 else .4),
+                          node(x-.12,y(tick),label(tick)+r'\%','slate',8.15,'east')])
+        left,right=x+.22,x+w-.22
+        parts.extend([node(left-.15,.24,'Original','slate',8.7,'west'),
+                      node(right+.15,.24,'After MP3','slate',8.7,'east')])
+        for t in tracks:
+            u,v=y(t[a]),y(t[b])
+            color='copper' if t[a]<0 else 'ocean'
+            parts.extend([line(left,u,right,v,color,.62,',opacity=.83'),
+                          dot(left,u,color,1.45,'none'),dot(right,v,color,1.45,'none')])
+    changes=sum(t['ss_wav_pct']<0<t['ss_mp3_pct'] for t in tracks)
+    largest=max(abs(t['shift_pp']) for t in tracks)
+    alt=(f'For DuoRVQ, the largest absolute shift was {fmt(largest,3)} percentage points. '
+         f'For SpectroStream, {changes} of the {len(tracks)} lines cross zero from below.')
+    return Figure(title,frame(parts,h),note,alt)
+
+
 from ec6x_paper import distribution
-FIGURES={'main':primary,'routing':route,'depth':depth,'ec6x':distribution}
+FIGURES={'main':primary,'routing':route,'depth':depth,'ec6x':distribution,'source':source_change}

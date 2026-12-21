@@ -2,7 +2,7 @@
 
 **An exact entropy recoder for EnCodec 48 kHz stereo.** DuoRVQ is the project name for the two-predictor profile **EC6X** in *When does within-frame context save bits in neural audio recoding?* The reference is Meta’s released EnCodec 0.1.1 language model with entropy coding enabled. Both systems deliver the same EnCodec indices, scales and reconstructed float32 samples. The base codec is lossy relative to the source recording.
 
-[Playback results](pareto/results/REPORT.md) · [Paper · § 9](publicacion/paper.md) · [PDF](publicacion/output/pdf/within-frame.pdf) · [Supplement · S11](publicacion/supplement.md) · [Reproduction guide](REPRODUCE.md) · [Terms and credits](publicacion/data-rights.md)
+[Paired MP3 test](pareto/mp3/REPORT.md) · [Playback results](pareto/results/REPORT.md) · [Paper · §§ 9–11](publicacion/paper.md) · [PDF](publicacion/output/pdf/within-frame.pdf) · [Supplement · S11–S14](publicacion/supplement.md) · [Reproduction guide](REPRODUCE.md) · [Terms and credits](publicacion/data-rights.md)
 
 ## Explore the comparison
 
@@ -32,11 +32,33 @@ All excerpts last 180 seconds. On Apple M5 Max, mean validation decoding time th
 
 **This is a pairwise result.** The EC6X reader uses C++ and the reference uses Python/PyTorch. On the [earlier 12-track subset](publicacion/supplement.md#s11-earlier-controls-and-system-validation), a local integer port had a lower CPU median than EC6X (12.51 vs 21.34 s) and smaller weights, with larger files on average. The evidence cannot establish a global Pareto frontier or isolate the effect of within-frame context. The primary matched study, **WF1**, tests that mechanism separately across EnCodec, SpectroStream and MOSS Nano.
 
+## Same music before and after MP3
+
+**Exploratory, 20 of the 62 Pueblo Nuevo recordings.** The excerpts are reused. They do not add to the 238 validation tracks. The WF1 predictors were fitted on Jamendo MP3 at 320 kb/s. We passed the same WAV audio once through MP3 at that rate, then rebuilt the codec streams.
+
+| Complete-file saving | Original | After MP3 | Change |
+|---|---:|---:|---:|
+| DuoRVQ vs released EnCodec LM | +12.28% | +12.26% | -0.021 pp |
+| SpectroStream, Current vs Past | -5.07% | +5.22% | +10.28 pp |
+
+DuoRVQ produced smaller files on **20/20 originals and 20/20 MP3 versions**. Its advantage grew on 8 tracks and fell on 12. The paired 95% interval for its change was **[-0.051, +0.008] pp** across 18 performer groups. Mean CPU time through synthesis was **51.21% lower** on originals and **50.74% lower** after MP3 than with the released LM, averaging two passes. The installed files were unchanged.
+
+In **SpectroStream**, all 14 tracks on which Current initially lost to Past changed sign. Their pooled saving went from **-8.45% to +4.87%**. This [subgroup](08_formatos/resultados/by_initial_sign.csv) was defined after seeing the results. Each row in the table has its own reference.
+
+MP3 changes the signal. Exact reconstruction holds within each input condition. The delivered versions of Pueblo Nuevo and blocSonic were lossless. We did not transcode blocSonic.
+
+![One line per excerpt before and after MP3. The left panel compares DuoRVQ with Meta. The right panel shows Current and Past in SpectroStream.](publicacion/output/figures/source.svg)
+
+Each line follows one recording. Copper marks a loss on the original. Both vertical axes show percent saved.
+
+[Results and timings](pareto/mp3/REPORT.md) · [Plan](pareto/mp3/protocol.md) · [Per track](pareto/mp3/paired.csv) · [SpectroStream pilot](08_formatos/README.md)
+
 ## Start here
 
 ```sh
 make check      # Offline integrity, study evidence and dashboard. Python 3.12 and Make.
 make playback-stats  # Recompute 50,000 paired bootstrap draws per panel and cross-check P1.
+make mp3-stats       # Recompute the source-format comparison with the original pilot data.
 make smoke      # Two synthetic experts, scalar and optimized C++17 readers, NumPy.
 make tables     # Repeat the numerical analyses with pinned NumPy.
 ```

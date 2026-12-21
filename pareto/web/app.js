@@ -24,7 +24,14 @@ const labels={
  modelnote:['MB decimales. Los pesos instalados incluyen encabezados y escalas. El cálculo de cuatro niveles cuenta solo los tensores float32 del LM que entran en la operación. No hay una descarga oficial de ese tamaño en esta prueba. Las cifras excluyen la memoria de trabajo.','Decimal MB. Installed weights include headers and scales. The four-level estimate counts only the LM’s active float32 tensors. This estimate is hypothetical. Working memory is outside the comparison.'],
  methodtitle:['Cómo se midió','How we measured it'],methodlead:['Reproducir los resultados a partir de los registros no requiere música ni modelos. Para repetir las decodificaciones hacen falta los archivos autorizados y los pesos verificados.','Auditing the measurements requires neither music nor models. Decoding again requires authorized files and verified weights.'],
  verify:['Desde la raíz del repo','From the repository root'],copy:['Copiar','Copy'],
- paper:['Artículo · § 9','Paper · § 9'],supplement:['Suplemento · S11','Supplement · S11'],
+ paper:['Artículo · §§ 9–11','Paper · §§ 9–11'],supplement:['Suplemento · S11–S14','Supplement · S11–S14'],
+ mpJump:['Ver los 20 temas antes y después del MP3 ↓','Explore the 20 tracks before and after MP3 ↓'],
+ mpTag:['Prueba de formato · Pueblo Nuevo','Source test · Pueblo Nuevo'],
+ mpTitle:['Los mismos 20 temas, antes y después del MP3','The same 20 tracks, before and after MP3'],
+ mpSubset:['Grabaciones','Recordings'],mpTracks:['Qué pasó en cada tema','Track-by-track changes'],
+ mpCosts:['Bytes, tiempo y peso de DuoRVQ frente a Meta','DuoRVQ vs Meta on bytes, time and weights'],
+ mpSources:['Por qué importa el formato en SpectroStream','Why source format matters in SpectroStream'],
+ p2report:['Prueba MP3 · P2','MP3 study · P2'],
  protocol:['Protocolo de tiempo','Playback protocol'],steps:['Reproducción','Reproduction'],
  offline:['Datos integrados · Funciona sin conexión','Embedded evidence · Works offline'],top:['Volver arriba ↑','Back to top ↑']
 };
@@ -52,6 +59,8 @@ function controls(){
  select('set',Object.fromEntries(sourceOrder.map(p=>[p,nameOf(p)+' · '+E.summary[p].bytes.n])),panel);
  select('clock',{cpu:'CPU',wall:tr('Reloj','Elapsed')},clock);
  if(E.local){
+  document.querySelectorAll('.mp-link,#mp3').forEach(a=>a.hidden=true);
+  document.querySelectorAll('section:not([hidden]) .section-tag span:first-child').forEach((n,i)=>n.textContent='0'+(i+1));
   $('command').textContent='make playback-analyze';
   document.querySelectorAll('#links a').forEach(a=>{if(a.dataset.i==='study')a.href='REPORT.md';else a.hidden=true});
   document.querySelector('.kicker span').textContent=tr('Repetición local','Local rerun');
@@ -214,7 +223,7 @@ function details(){
   [tr('Qué incluye el reloj','Inside the stopwatch'),tr('Los archivos y modelos ya están en memoria. Se mide la decodificación completa hasta la señal estéreo, con síntesis, en un hilo de CPU. Se excluyen la lectura del disco, la carga inicial, los controles externos de igualdad y la salida al parlante. En la prueba histórica de 12 pistas, las medianas fueron '+fmt(historical.lm_median)+' s con Meta y '+fmt(historical.ec6x_median)+' s con EC6X.','Models and files are in memory. We measure single-thread decoding through stereo waveform synthesis. The clock excludes disk reads, initial loading, external hash checks and speaker playback. In the historical 12-track benchmark, CPU medians were '+fmt(historical.lm_median)+' s with Meta and '+fmt(historical.ec6x_median)+' s with EC6X.')],
   [tr('Cómo se interpreta la ventaja de Pareto','Reading the Pareto result'),tr('El dominio entre dos sistemas exige que ninguno de los costos empeore y que al menos uno baje. Comparamos con el LM oficial de EnCodec 0.1.1 en CPU, implementado con Python y PyTorch. EC6X usa un lector nativo C++ y la misma síntesis. Otras precisiones, otro hardware o una implementación optimizada de Meta podrían cambiar el resultado. El estudio no establece la frontera global.','Pairwise Pareto dominance requires at least one lower cost and no higher costs. The reference is the official EnCodec 0.1.1 LM on CPU with Python and PyTorch. EC6X uses a native C++ reader and the same synthesis. Different precision, hardware or an optimized Meta implementation could change the result. This does not establish a global frontier.')],
   [tr('Qué se volvió a medir','What was measured again'),tr('El estudio P1 usa las mismas 366 pistas y agrega 96 pares de lecturas repetidas. Se verificaron '+E.decision.verified_outputs+' salidas contra la referencia. Se hicieron 50.000 remuestreos por artista en cada colección. El ahorro en archivos ya era conocido al fijar el protocolo de tiempos. Los intervalos de esta página complementan los del artículo.','P1 uses the same 366 tracks with 96 additional paired readings. We checked '+E.decision.verified_outputs+' outputs against the reference and ran 50,000 artist bootstrap draws per collection. File savings were already known when playback was planned. These intervals supplement the paper.')],
-  [tr('Qué sabemos del formato de origen','Source format'),tr('Los formatos de origen y los repertorios cambian entre colecciones. Para aislar el efecto de MP3 frente a WAV o FLAC habría que comparar versiones de los mismos másteres. Acá se compara la recodificación de los mismos índices de EnCodec.','Source format and repertoire vary together across collections. Isolating an MP3 effect would require paired versions of the same masters. This comparison recodes the same EnCodec indices.')],
+  [tr('Qué sabemos del formato de origen','Source format'),tr('El ajuste y los dos paneles de Jamendo usaron MP3 a 320 kb/s. Pueblo Nuevo entregó 58 FLAC y 4 WAV. blocSonic entregó 49 FLAC. Solo en 20 grabaciones de Pueblo Nuevo medimos el cambio al pasar el mismo audio por MP3. El formato recibido no demuestra cómo se produjo cada máster.','Fitting and both Jamendo samples used 320 kb/s MP3. Pueblo Nuevo supplied 58 FLAC and 4 WAV files. blocSonic supplied 49 FLAC files. Only 20 Pueblo Nuevo tracks were measured after converting the same audio to MP3. A delivered format cannot establish a master’s production history.')],
   [tr('Por qué aparece también un 12,66 %','Why the paper also reports 12.66%'),tr('EC6P era el perfil primario del primer estudio y ahorró 12,66 % en Jamendo original. Elegimos el perfil secundario EC6X tras observar su 14,46 %. Fijamos su protocolo de validación antes de medir los tamaños en las otras colecciones. Ninguna estimación nueva llegó al 14,46 %. En la tabla 13, el intervalo ajustado para tres comparaciones lo incluyó solo en Jamendo reservado. En P1 ajustamos por seis comparaciones. Los intervalos más amplios también lo incluyen en Pueblo Nuevo.','EC6P was the original primary profile. It saved 12.66% on original Jamendo. We selected the secondary EC6X profile after observing 14.46%, then fixed the storage protocol before scoring the other panels. All three new estimates were below 14.46%. In Table 13, only the interval for reserved Jamendo included 14.46% after adjustment for three comparisons. P1 adjusts for six comparisons. Its wider intervals also include 14.46% for Pueblo Nuevo.')]
  ];
  $('notes').replaceChildren(...description.map(([title,body])=>{
@@ -224,7 +233,7 @@ function details(){
 }
 function update(){
  const id=selected[chosen]?.id,open=Array.from($('notes').children).map(el=>el.open);
- controls();comparison();collections();modelTable();details();
+ controls();comparison();collections();modelTable();details();pairedView();
  Array.from($('notes').children).forEach((n,i)=>n.open=!!open[i]);
  const current=E.records.filter(r=>panel==='validation'?r.panel!=='historical':r.panel===panel);
  signal(current);

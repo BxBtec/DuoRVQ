@@ -7,6 +7,10 @@ from pathlib import Path
 import argparse, shutil, re
 
 H_SMALL=dict(
+  pilot=['Set','Input','Past','Current','Gain','Seeds (%)','Wins'],
+  mini=['Train','Test','Past (B)','Current (B)','Gain','Low','High'],
+  paired_bounds=['Unit','Original (%)','MP3 (%)','Change (pp)'],
+  paired_times=['Input','Clock','Pass','LM','Duo','Gain','Faster'],
   models=['Model','d','A','D','Batch × T','Steps','Parameters','Bytes'],
   samples=['Source','Role','Format','n','Hours'],
   containers=['Model','File','Hz','K','Rows','Indices','Bytes'],
@@ -21,6 +25,9 @@ H_SMALL=dict(
   ec6x_detail=['Set','LM (B)','EC6X (B)','Med.','Omit one','Δ (pp) and 95%'],
   prior=['Model','Base','Other','G','95%','Model Δ'])
 NOTES=dict(
+  pilot='Past and Current are mean bytes per file, Gain and Seeds are percentages. Wins count tracks favoring Current across eight seeds. The last pair keeps one track per performer group.',
+  mini='Mean bytes across eight test tracks. Gain is the pooled percent saving. Low and High give individual seed percentages.',
+  paired_times='Mean seconds for the LM and DuoRVQ per 180 s. Gain gives percent saved. Faster counts tracks with less time for DuoRVQ. Both uses the mean across passes.',
   models='EC, SS and MN denote EnCodec, SpectroStream and MOSS Nano. Width d, attention count A, depth D and crop length T are fixed within pairs. Bytes include predictor header and scales.',
   samples='Each sample uses one 180-second excerpt per act. Intervals are estimated separately.',
   containers='K levels are stored at each row. EnCodec overlaps packets at a 47,520-sample stride. Counts include the last partial packet.',
@@ -32,13 +39,13 @@ NOTES=dict(
   ec6x_detail='Med. gives per-track median savings in percent. Omit one drops each act in turn. Δ subtracts the historical saving in percentage points.',
   prior='Mean bytes per file and aggregate percent saving G. Model change is in bytes. Intervals resample 128 artists with 20,000 draws. The last row contrasts the official LM with EC6P.')
 BRIEF={NAME[k]:SHORT[k] for k in K}
-BRIEF.update({'LM vs. EC6P':'LM / EC6P','Primary external':'Primary',
+BRIEF.update({'18 performer groups':'Groups (18)','20 recording IDs':'Tracks (20)','LM vs. EC6P':'LM / EC6P','Primary external':'Primary',
               'Reserved replication':'Replication','Additional replication':'Replication',
               'Matching PCM, two editions':'Same PCM',
               'No additional act IDs':'No extra IDs','Unflagged, nonidentical channels':'No flags or dual mono',
               'One act per group':'One per group','Named mastering credit':'Mastering credit',
-              'Exploratory bridge':'Exploratory','FLAC or WAV':'FLAC/WAV'})
-WIDE=['primary','variation','replications','cpu','ec6x']
+              'Exploratory bridge':'Exploratory','58 FLAC, 4 WAV':'58 FLAC, 4 WAV'})
+WIDE=['primary','variation','replications','cpu','ec6x','paired','paired_cost','p1_joint']
 # A full-width float is first eligible on the page AFTER its declaration.
 # Queue the result tables early to keep them close to the relevant paragraphs.
 EARLY={'### Verification and cost':('primary','variation'),
@@ -57,7 +64,7 @@ class Journal(Paper):
         env='table*' if wide else 'table'
         heads=t.head if wide else H_SMALL.get(key,t.head)
         note=NOTES.get(key,t.note)
-        sep={'savings':'1.05','influence':'1.4','ec6x_detail':'1.2','sensitivity':'1.5'}.get(key,'4.0' if wide else self.colsep)
+        sep={'savings':'1.05','influence':'1.4','pilot':'1.2','mini':'1.35','paired_bounds':'1.5','ec6x_detail':'1.2','sensitivity':'1.5'}.get(key,'4.0' if wide else self.colsep)
         widths='l'*t.left+'r'*(len(heads)-t.left)
         self.tex.extend([r'\begin{'+env+'}[!'+('t' if wide else 'tb')+']',
            r'\centering\caption{'+esc(t.title)+r'}\label{tab:'+key+'}',
@@ -148,14 +155,14 @@ class Journal(Paper):
                    r'\begin{IEEEkeywords}Arithmetic coding, audio compression, entropy modeling, residual vector quantization.\end{IEEEkeywords}'])
                     abstract=False
                 else:self.tex.append(tex+r'\par')
-        if self.tables!=list(self.s.tables) or self.figures!=4:
+        if self.tables!=list(self.s.tables) or self.figures!=Paper.expected_figures:
             raise ValueError(('Figure or table sequence',self.tables,self.figures))
         self.tex.append(r'\end{document}')
         return '', '\n'.join(self.tex)+'\n'
 
 class JournalDetails(Journal):
     """Two-column supplement, same sources and tables as the reading copy."""
-    wide=('levels','times','repeats')
+    wide=('levels','times','repeats','paired_tracks')
     dims=r'\fontsize{8.2}{9.2}\selectfont'
     colsep='1.8'
     stretch='1.06'
@@ -203,7 +210,7 @@ def main():
     a=parser.parse_args()
     if a.proof and (a.record or a.check):raise ValueError('Layout proof')
     for stem,layout,study,limits in [('two-column',Journal,Study,range(4,14)),
-                  ('two-column-supplement',JournalDetails,Details,range(3,7))]:
+                  ('two-column-supplement',JournalDetails,Details,range(5,9))]:
         root=a.dest/('journal-proof' if a.proof else 'journal')
         content=layout(study(proof=a.proof)).generate()
         pdf=build(root,content,not a.proof,pages_expected=limits,stem=stem)

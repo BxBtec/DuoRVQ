@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="description" content="DuoRVQ EC6X · Comparación reproducible de archivos, tiempos de decodificación y pesos frente al LM oficial de EnCodec.">
+<meta name="description" content="DuoRVQ EC6X · Comparación reproducible de archivos, tiempos de decodificación y pesos frente al LM oficial de EnCodec. Comparación antes y después del MP3 a 320 kb/s.">
 <title>DuoRVQ · EC6X / Meta EnCodec</title>
 <style>@@CSS@@</style>
 </head>
@@ -16,14 +16,14 @@
 <a href="#top" class="brand" aria-label="DuoRVQ">
 <svg viewBox="0 0 45 32" width="41" height="31" aria-hidden="true"><path d="M3 11v10m6-15v20M15 2v28M21 7v18M27 2v28M33 6v20M39 11v10" stroke="currentColor" stroke-width="4.4"/></svg>
 DuoRVQ</a>
-<nav aria-label="Secciones"><a href="#costs" data-i="compare"></a><a href="#library" data-i="library"></a><a href="#method" data-i="method"></a></nav>
+<nav aria-label="Secciones"><a href="#costs" data-i="compare"></a><a href="#library" data-i="library"></a><a href="#mp3" class="mp-link">MP3</a><a href="#method" data-i="method"></a></nav>
 <div class="lang" role="group" aria-label="Idioma / Language"><button id="es" lang="es" aria-pressed="true">ES</button><span></span><button id="en" lang="en" aria-pressed="false">EN</button></div>
 <a class="git" href="https://github.com/BxBtec/DuoRVQ" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span>GitHub</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
 </div></header>
 <main id="top" class="wrap">
 <section class="hero" aria-labelledby="heading">
 <div class="lead"><div class="kicker"><b>EC6X</b><i></i> <span data-i="test"></span></div>
-<h1 id="heading">DuoRVQ <span>vs. Meta</span></h1><p id="standfirst"></p></div>
+<h1 id="heading">DuoRVQ <span>vs. Meta</span></h1><p id="standfirst"></p><a class="mp-link mp-jump" data-i="mpJump" href="#mp3"></a></div>
 <figure class="signal"><svg viewBox="0 0 460 120" id="signal" preserveAspectRatio="none" aria-hidden="true"></svg><figcaption id="signal-caption"></figcaption></figure>
 </section>
 <section id="costs" aria-labelledby="costtitle">
@@ -47,8 +47,29 @@ DuoRVQ</a>
 <details id="intervals"><summary data-i="uncertainty"></summary>
 <p id="confidence"></p><div id="bands"></div><p id="sensitivity"></p></details>
 </section>
+<section id="mp3" aria-labelledby="mp-title">
+<div class="section-tag"><span>02</span><span data-i="mpTag"></span></div>
+<div class="intro"><h2 id="mp-title" data-i="mpTitle"></h2><p id="mp-intro"></p></div>
+<div class="mp-head">
+<label><span data-i="mpSubset"></span><span class="drop"><select id="mp-set"></select></span></label>
+<button class="download" id="mp-csv"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4"/></svg><span data-i="download"></span></button>
+</div>
+<div class="mp-data" aria-live="polite">
+<div id="mp-results"></div>
+<div id="mp-takeaway"></div></div>
+<figure class="mp-pair-chart" aria-labelledby="mp-caption"><div id="mp-charts"></div><figcaption id="mp-caption"></figcaption></figure>
+<div id="mp-context"></div>
+<div class="mp-detail">
+<details id="mp-detail-tracks"><summary data-i="mpTracks"></summary>
+<div class="mp-filter"><div class="plot-mode"><button id="mp-duo" aria-pressed="true">DuoRVQ</button><button id="mp-ss" aria-pressed="false">SpectroStream</button></div><span id="mp-legend"></span></div>
+<div id="mp-profile"></div><p id="mp-scale" class="foot"></p></details>
+<details id="mp-detail-costs"><summary data-i="mpCosts"></summary><div id="mp-costs"></div></details>
+<details id="mp-detail-ss"><summary data-i="mpSources"></summary><div id="mp-sources"></div></details>
+</div>
+<p class="foot" id="mp-note"></p>
+</section>
 <section id="inspect" aria-labelledby="bytrack">
-<div class="section-tag"><span>02</span><span data-i="files"></span></div>
+<div class="section-tag"><span>03</span><span data-i="files"></span></div>
 <div class="intro"><h2 id="bytrack" data-i="inspect"></h2><p id="chart-note"></p></div>
 <div class="plot-head"><strong id="plot-set"></strong>
 <div class="plot-mode"><button id="scatter" data-i="scatter" aria-pressed="true"></button><button id="bars" data-i="bars" aria-pressed="false"></button></div>
@@ -58,16 +79,16 @@ DuoRVQ</a>
 <div class="track" id="track" aria-live="polite"></div>
 </section>
 <section id="account" aria-labelledby="weight-title">
-<div class="section-tag"><span>03</span><span data-i="account"></span></div>
+<div class="section-tag"><span>04</span><span data-i="account"></span></div>
 <div class="intro"><h2 id="weight-title" data-i="weighttitle"></h2><p data-i="weighttext"></p></div>
 <div id="budgets"></div><p class="foot" data-i="modelnote"></p>
 </section>
 <section id="method" aria-labelledby="method-title">
-<div class="section-tag"><span>04</span><span data-i="method"></span></div>
+<div class="section-tag"><span>05</span><span data-i="method"></span></div>
 <div class="intro"><h2 id="method-title" data-i="methodtitle"></h2><p data-i="methodlead"></p></div>
 <div id="notes"></div>
-<div class="recipe"><span data-i="verify"></span><code id="command">make check playback-stats</code><button id="copy" data-i="copy"></button></div>
-<div id="links"><a href="pareto/results/REPORT.md" data-i="study"></a><a href="publicacion/output/pdf/within-frame.pdf" data-i="paper"></a><a href="publicacion/output/pdf/supplement.pdf" data-i="supplement"></a><a href="pareto/protocol.md" data-i="protocol"></a><a href="REPRODUCE.md" data-i="steps"></a></div>
+<div class="recipe"><span data-i="verify"></span><code id="command">make check playback-stats mp3-stats</code><button id="copy" data-i="copy"></button></div>
+<div id="links"><a href="pareto/results/REPORT.md" data-i="study"></a><a href="pareto/mp3/REPORT.md" data-i="p2report"></a><a href="publicacion/output/pdf/within-frame.pdf" data-i="paper"></a><a href="publicacion/output/pdf/supplement.pdf" data-i="supplement"></a><a href="pareto/protocol.md" data-i="protocol"></a><a href="REPRODUCE.md" data-i="steps"></a></div>
 </section>
 </main>
 <footer><div class="wrap"><span>DuoRVQ · EC6X</span><span data-i="offline"></span><a href="#top" data-i="top"></a></div></footer>

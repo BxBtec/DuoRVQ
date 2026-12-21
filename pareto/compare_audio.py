@@ -90,6 +90,7 @@ def compare(data):
           f'reduction {gain(len(official),len(compact)):.3f}%.')
     print(f"Installed predictor bytes. Official LM {inventory['lm_bytes']}, EC6X {inventory['ec6x_bytes']}.")
     print('Single-input functional check only. No clocks or observations added to the study.')
+    return dict(lm_bytes=len(official),ec6x_bytes=len(compact),waveform=hashes[0])
 
 
 def main():

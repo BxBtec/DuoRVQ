@@ -225,7 +225,7 @@ def documents(data, dest=e.DATA):
     other = [(p, u, v) for p in PANELS for u, v in data['sensitivity'][p].items()]
     body = markdown(data)
     if dest.resolve() == (b.RUN/'export').resolve():
-        for rel in ('../plan.json', '../protocol.md', '../../REPRODUCE.md',
+        for rel in ('../plan.json', '../protocol.md', '../mp3/REPORT.md', '../../REPRODUCE.md',
                     '../../publicacion/resultados/ec6x/pairs.csv'):
             link = os.path.relpath((e.DATA/rel).resolve(), dest.resolve())
             body = body.replace(']('+rel+')', ']('+quote(link)+')')

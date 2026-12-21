@@ -1,0 +1,35 @@
+{
+  "cpu": "Apple M5 Max",
+  "device": "cpu",
+  "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "inter_op": 1,
+  "intra_op": 1,
+  "libsndfile": "1.2.2",
+  "logical_cpus": 18,
+  "machine": "arm64",
+  "packages": {
+    "encodec": "0.1.1",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "soundfile": "0.14.0",
+    "torch": "2.10.0",
+    "torchaudio": "2.10.0"
+  },
+  "plan": "7698dac170a882f5fd7b8776d752c9fa6c3904c2e880480627174a916863525c",
+  "python": "3.12.10",
+  "reader": "aaf5ee29af26edf2c39080b7f7d9ef25dea8b5000cc2eb8b9cc30762f85e14e3",
+  "reader_executable": "4efaad5d3836d1095cd76cc8c8d5f88ac46ec6cc196b7992b62897aca028078a",
+  "system": "macOS-26.6.2-arm64-arm-64bit",
+  "threads": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "TF_NUM_INTEROP_THREADS": "1",
+    "TF_NUM_INTRAOP_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "timers": {
+    "monotonic": "mach_absolute_time()",
+    "process_time": "clock_gettime(CLOCK_PROCESS_CPUTIME_ID)"
+  }
+}

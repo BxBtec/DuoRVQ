@@ -366,7 +366,7 @@ The official LM used 12,038,414 bytes and EC6P used 10,513,787, a saving of 12.6
 
 The earlier warm, one-thread benchmark measured through waveform synthesis on the same subset of 12 acts. All systems share the base synthesizer, excluded from predictor bytes.
 
-The local integer port was fastest on this subset. The validation measured storage only.
+The local integer port was fastest on this subset. The original validation measured storage. The main paper reports the later playback runs alongside file sizes. Section S14 gives the paired timings.
 
 ### Checking the EC6X comparison
 
@@ -385,11 +385,144 @@ Median is per track. Omit one drops each act in turn. Δ subtracts the historica
 
 For Δ, draws for original Jamendo (seed 20261220) are independent of each validation sample (20261219). Intervals omit profile selection. Excluding the flagged recording left 126 Jamendo artists and 13.55% savings. Resampling 54 and 36 linked performer groups gave 95% intervals of [11.19, 14.11]% for Pueblo Nuevo and [9.38, 11.55]% for blocSonic.
 
-## S12. Reproducing the evidence
+## S12. Changing the test audio or the training source
+
+FFprobe and SHA-256 checks covered 923 delivered files. The 525 fitting, 32 development, 128 original test and 127 reserved Jamendo recordings were 320 kb/s MP3. Pueblo Nuevo supplied 4 WAV and 58 FLAC files. All 49 blocSonic files were FLAC. We cannot infer processing before release.
+
+### Frozen SpectroStream predictors
+
+The pilot kept all eight WF1 pairs fixed on 20 tracks from 18 performer groups. We report savings relative to Past.
+
+**Table S17. Frozen SpectroStream predictors on matched inputs**
+
+| Subset | Input | Past (B) | Current (B) | Saved (%) | Seed range (%) | Wins |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| All 20 | Original | 57,876.60 | 60,810.03 | −5.07 | −5.23 to −4.95 | 6 |
+| All 20 | MP3 | 54,107.71 | 51,285.22 | +5.22 | +5.05 to +5.34 | 20 |
+| 4 WAV | Original | 57,694.34 | 63,071.72 | −9.32 | −9.81 to −8.91 | 1 |
+| 4 WAV | MP3 | 53,460.53 | 50,266.41 | +5.97 | +5.78 to +6.24 | 4 |
+| 16 pairs | Original | 57,922.16 | 60,244.61 | −4.01 | −4.23 to −3.85 | 5 |
+| 16 pairs | MP3 | 54,269.51 | 51,539.93 | +5.03 | +4.82 to +5.15 | 16 |
+| 18 groups | Original | 58,092.28 | 61,249.40 | −5.43 | −5.60 to −5.32 | 5 |
+| 18 groups | MP3 | 54,230.09 | 51,443.31 | +5.14 | +4.99 to +5.25 | 18 |
+
+Means pool eight seeds. Wins count tracks favoring Current. The last pair keeps one recording per performer group.
+
+Savings grew in all 160 recording–seed pairs, with 20 distinct recordings. For the four primary WAVs, the gain moved from −9.32% to +5.97% (+15.30 points). Grouping by the observed original sign gave −8.45% to +4.87% on 14 losses and +3.41% to +6.04% on 6 wins. This split is post hoc.
+
+### Training on matched sources
+
+We sorted the 16 matched recordings by a hash of their IDs with a fixed prefix. We used 10 for fitting, two for development and the remaining four with the four primary WAVs for testing. No performer group crossed splits. We retained the final step of 420 updates for two seeds per source. The two lossless fits check repeatability.
+
+**Table S18. Changing the training source on a smaller SpectroStream split**
+
+| Train | Test | Past (B) | Current (B) | Saved (%) | Low (%) | High (%) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| MP3 | Original | 69,644.06 | 71,281.56 | −2.35 | −2.63 | −2.07 |
+| MP3 | MP3 | 66,633.12 | 66,442.81 | +0.29 | +0.20 | +0.37 |
+| WAV | Original | 67,936.69 | 68,239.06 | −0.45 | −0.53 | −0.36 |
+| WAV | MP3 | 67,920.56 | 68,248.88 | −0.48 | −0.56 | −0.41 |
+| FLAC | Original | 67,936.44 | 68,238.94 | −0.45 | −0.53 | −0.36 |
+| FLAC | MP3 | 67,920.31 | 68,248.56 | −0.48 | −0.56 | −0.40 |
+
+Mean bytes across eight held-out tracks and two seeds. Low and High give the individual seed estimates.
+
+With lossless test inputs, training on WAV reduced mean Current bytes by 4.27% compared with training on MP3. The saving against Past changed from −2.35% to −0.45%. Both estimates still favor Past. This smaller fit cannot resolve how full-scale retraining would behave.
+
+## S13. Reconstructing paired inputs
+
+The same central 180 seconds went through FFmpeg with libmp3lame at 320 kb/s stereo and the native sampling rate. A seekable file with Xing metadata preserved delay and padding information. We decoded with libsndfile. For the four primary WAVs we made FLAC controls. The other 16 had matching label editions. All WAV and FLAC pairs gave identical PCM.
+
+We required matching lengths and zero lag in a search over 4,096 samples in either direction at the loudest second of each third. All normalized correlations exceeded 0.95. We resampled to 48 kHz, applied the gain computed from the original to both versions and checked for clipping before rounding to signed 16-bit samples. P2 reproduced the pilot’s MP3 and PCM digests.
+
+**Table S19. Changes by recording in the two comparisons**
+
+| ID | Primary | Duo orig. | Duo MP3 | Δ Duo | SS orig. | SS MP3 | Δ SS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| pn250 | WAV | +8.34 | +8.34 | −0.007 | +5.10 | +6.49 | +1.39 |
+| pn249 | WAV | +9.49 | +9.54 | +0.053 | −10.56 | +5.08 | +15.65 |
+| pn241 | FLAC | +21.75 | +21.68 | −0.068 | +5.88 | +7.15 | +1.27 |
+| pn239 | WAV | +11.16 | +11.19 | +0.027 | −7.31 | +5.20 | +12.50 |
+| pn237 | FLAC | +8.46 | +8.35 | −0.110 | −4.31 | +5.47 | +9.78 |
+| pn235 | FLAC | +8.21 | +8.25 | +0.040 | −1.41 | +4.35 | +5.76 |
+| pn234 | FLAC | +13.66 | +13.64 | −0.021 | −9.88 | +4.76 | +14.63 |
+| pn230 | FLAC | +23.69 | +23.47 | −0.220 | −3.18 | +8.20 | +11.38 |
+| pn228 | WAV | +18.92 | +18.87 | −0.046 | −23.91 | +7.22 | +31.13 |
+| pn224 | FLAC | +14.51 | +14.54 | +0.028 | −1.35 | +6.11 | +7.46 |
+| pn222 | FLAC | +15.02 | +14.92 | −0.096 | +3.65 | +6.82 | +3.17 |
+| pn221 | FLAC | +9.88 | +9.91 | +0.035 | −5.09 | +3.03 | +8.11 |
+| pn218 | FLAC | +8.29 | +8.22 | −0.063 | −14.68 | +2.97 | +17.65 |
+| pn210 | FLAC | +11.82 | +11.83 | +0.006 | −12.56 | +4.09 | +16.65 |
+| pn209 | FLAC | +10.67 | +10.67 | −0.010 | +2.40 | +3.55 | +1.14 |
+| pn202 | FLAC | +12.05 | +12.15 | +0.100 | −11.55 | +5.03 | +16.58 |
+| pn194 | FLAC | +10.61 | +10.63 | +0.024 | +1.42 | +5.36 | +3.94 |
+| pn188 | FLAC | +13.85 | +13.77 | −0.079 | +1.90 | +6.86 | +4.96 |
+| pn187 | FLAC | +11.47 | +11.46 | −0.012 | −5.08 | +5.01 | +10.09 |
+| pn169 | FLAC | +10.48 | +10.45 | −0.038 | −6.02 | +2.44 | +8.45 |
+
+Duo gives percent saved by DuoRVQ over the official EnCodec LM. SS gives percent saved by Current over Past in SpectroStream, pooling the eight seeds. Each Δ subtracts the original saving from the MP3 saving in percentage points. Primary is the label edition used in the original study.
+
+The MP3 step changed 294,300 of 2,181,760 EnCodec index positions (13.49%) and 788,765 of 1,080,000 SpectroStream positions (73.03%). Index changes do not quantify perceived quality.
+
+### What exactness covers
+
+Within each condition we checked the entire codec container after reading. We reused the original SpectroStream indices only after matching the PCM hashes and checked a fresh encode of both input versions for one control. For P2 we rebuilt both EnCodec versions. The original files matched Table 13 byte for byte. Both systems reproduced the indices, scales and waveform of the corresponding EnCodec version. Lossy conversion changes the signal before EnCodec.
+
+## S14. Estimation and playback for DuoRVQ
+
+We fixed P2 after seeing the pilot and original sizes, before measuring MP3 versions in EnCodec. The frozen pair used mode 4519 and group zero. Archive bytes exclude the intermediate MP3 and installed weights.
+
+### Paired change in complete-file savings
+
+We resampled the 18 groups, sorted by ID, with replacement 50,000 times. Each draw sums four byte counts per group. Both analyses initialize NumPy PCG64 with 20261221. Intervals interpolate the 2.5th and 97.5th percentiles and condition on these materials and models.
+
+**Table S20. Paired 95% intervals for the DuoRVQ advantage over the LM**
+
+| Resampling unit | Original (%) | After MP3 (%) | Change (pp) |
+| --- | ---: | ---: | ---: |
+| 18 performer groups | [+10.78, +14.21] | [+10.76, +14.18] | [−0.051, +0.008] |
+| 20 recording IDs | [+10.74, +14.14] | [+10.73, +14.10] | [−0.052, +0.007] |
+
+Each draw retains both input versions and both systems together. The change is recomputed in each draw. The recording analysis ignores known performer links.
+
+Omitting each group in turn gave changes of −0.027 to −0.012 points. The median individual change was −0.011 points, with 8 increases, 0 ties and 12 decreases.
+
+### Full playback from memory
+
+We warmed both paths on a development recording. P2 balanced the first source and decoder by hashed rank, shifted the second pass by 11 places and reversed both orders for each recording. The clocks cover the resident reader through synthesis. File reads, model loading, output checks and source preparation are excluded.
+
+**Table S21. Two counterbalanced passes on each source condition**
+
+| Input | Clock | Pass | LM (s) | DuoRVQ (s) | Saved (%) | Faster |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Original | CPU | 1 | 43.991 | 21.851 | 50.33 | 20 |
+| Original | CPU | 2 | 46.854 | 22.470 | 52.04 | 20 |
+| Original | CPU | Both | 45.423 | 22.160 | 51.21 | 20 |
+| Original | Elapsed | 1 | 44.128 | 21.945 | 50.27 | 20 |
+| Original | Elapsed | 2 | 46.977 | 22.564 | 51.97 | 20 |
+| Original | Elapsed | Both | 45.552 | 22.254 | 51.15 | 20 |
+| MP3 | CPU | 1 | 44.254 | 21.961 | 50.38 | 20 |
+| MP3 | CPU | 2 | 46.029 | 22.513 | 51.09 | 20 |
+| MP3 | CPU | Both | 45.141 | 22.237 | 50.74 | 20 |
+| MP3 | Elapsed | 1 | 44.381 | 22.058 | 50.30 | 20 |
+| MP3 | Elapsed | 2 | 46.145 | 22.612 | 51.00 | 20 |
+| MP3 | Elapsed | Both | 45.263 | 22.335 | 50.66 | 20 |
+
+Mean seconds per 180 s. Savings use sums of unrounded times. Faster counts tracks with less time for DuoRVQ. Both uses the two-pass mean per track.
+
+We used one thread on Apple M5 Max. All 160 timed outputs matched the reference float32 waveform for that version. The shared EnCodec synthesizer was resident throughout.
+
+## S15. Reproducing the evidence
+
+### EnCodec predictor inventory
+
+The installed predictor files occupy 35,981,157 B for the LM and 20,568,304 B for DuoRVQ. They contain 8,986,584 and 19,901,816 parameters. Counting only active FP32 tensors gives 16,226,784 B for a hypothetical four-level LM. That smaller file was not benchmarked.
 
 ### Portable checks
 
-Run **make audit** to verify the manifest, plans, pairing, inputs and coverage with Python’s standard library. **make tables** uses NumPy to recalculate the matched and EC6X estimates from individual records. Each has a second statistical implementation. **make vectors** builds the reader and tests synthetic networks. **make paper** rebuilds Markdown and PDF from one source using Python and pdfLaTeX.
+Run **make check** to verify the manifest, plans, pairing, inputs and coverage with Python’s standard library. **make tables** uses NumPy to recalculate the matched and EC6X estimates from individual records. Each has a second statistical implementation. **make vectors** builds the reader and tests synthetic networks. **make paper** rebuilds Markdown and PDF from one source using Python and pdfLaTeX.
+
+**make mp3-audit** checks the pilot, the delivered-format manifest, the P2 records and the paper inputs without audio. **make mp3-stats** independently recomputes the paired intervals. The reproduction guide lists the full replay commands.
 
 **make quickstart** downloads pinned codecs and tests six CPU models on generated audio or a local stereo WAV or FLAC. It uses adjacent segments and 16 updates per model. It checks exact recovery and contributes no study observations.
 

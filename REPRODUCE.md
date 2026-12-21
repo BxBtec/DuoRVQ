@@ -15,6 +15,7 @@ Run the commands from the repository root in a Unix shell. Use Make serially for
 * For an audio round trip with short training, see Section 3. This exercises the matched-study pipeline. It does not produce the predictor in Table 13.
 * For the actual EC6X bundle, use Section 4 through `make make-indexes` followed by the [four-stage EC6X recipe](publicacion/EC6X.md). The [playback protocol](pareto/protocol.md) uses those same inputs. The two code paths share a synthesizer.
 * To check the follow-up on all 366 tracks, see the [P1 report](pareto/results/REPORT.md) and run `make playback-stats`. The original 12-track CPU measurements in [Table S15](publicacion/supplement.md) and the WF1 reader timings are different experiments.
+* For the 20 paired excerpts before and after MP3, see the [P2 report](pareto/mp3/REPORT.md) and Section 6. Run `make mp3-stats` to check both estimates and both sets of paired intervals.
 
 ## 1. Audit without recordings or model downloads
 
@@ -23,13 +24,13 @@ make check
 make tables
 ```
 
-* `check` combines the integrity and study audits, the P1 receipt checks including negative tests, and a byte comparison of [index.html](index.html) with a newly rendered copy. It verifies the nonrandom quantities in the tables and dashboard. Run `make playback-stats` or `make tables` to recalculate the intervals.
+* `check` combines the integrity and study audits, the P1 and P2 receipt checks including negative tests, and a byte comparison of [index.html](index.html) with a newly rendered copy. It verifies the nonrandom quantities in the tables and dashboard. Run `make playback-stats` and `make mp3-stats`, or `make tables`, to recalculate the intervals.
 * `verify` uses Python 3.12 and the standard library to verify SHA-256 for each shipped file against `SHA256SUMS`. This detects changes relative to the manifest. It does not authenticate a sender.
 * `audit` also verifies the local protocol locks, pair matching, crop and randomness traces, split identities, per-archive receipts, decision inputs and timing order. Expect 24 matching pairs, 20,544 archive records and 14,880 timed reads. It also checks 238 EC6X validation pairs and their 128 historical controls. A receipt comparison cannot independently decode files absent from this package.
 * `tables` installs only the small analysis environment (pinned NumPy). It tests the estimator, recomputes the exploratory table, computes all eight WF1 statistical tables, compares their numeric fields to the supplied tables and repeats the primary calculations using direct resampled indexing. The EC6X tables and their separate decision are cross-checked by cluster multiplicities. The decisions and all cells must agree. The comparison tolerates tiny floating-point differences of 10⁻⁸ absolute or 10⁻¹⁰ relative. Results are under `salidas/pareto/within/recomputed`.
 * `make paper` regenerates Markdown and the manuscript and supplement PDFs from the shipped statistical tables. Run this after verifying those tables. It requires pdfLaTeX with the packages in [layout.tex](publicacion/manuscrito/layout.tex), tested on TeX Live 2024. Markdown must match. A different TeX installation can produce different PDF bytes. Outputs go to `salidas/pareto/within/typeset`. No source observations are edited.
 * `make journal` builds the [two-column article](publicacion/output/pdf/two-column.pdf) and [two-column supplement](publicacion/output/pdf/two-column-supplement.pdf) with IEEEtran using the same sources. The author and affiliation fields remain unspecified.
-* `make figures` uses the same TikZ code as the paper, the TeX preview package and Poppler's `pdftocairo` to export the four standalone [vector figures](publicacion/output/figures/). The PDFs embed the graphics directly. The Markdown links to the SVG copies.
+* `make figures` uses the same TikZ code as the paper, the TeX preview package and Poppler's `pdftocairo` to export the five standalone [vector figures](publicacion/output/figures/). The PDFs embed the graphics directly. The Markdown links to the SVG copies.
 
 Supply `PYTHON=/absolute/path/to/python3.12` as a Make variable if that executable has another name. Use a native interpreter. With an existing Python 3.12 and NumPy 2.3.5 installation the following is an alternative analysis route without any installer or network call.
 
@@ -154,7 +155,60 @@ Expect 366 first-pass pairs and 96 repeated pairs. Export writes to `salidas/par
 
 For a clean replay, use the source preparation and archive steps in Section 4. An isolated analysis of the shipped [timings](pareto/results/timings.csv) only needs `make playback-stats`. No command can recover the underlying audio from these timing rows. See the [fixed schedule and decision rules](pareto/protocol.md) and [implementation](pareto/benchmark.py).
 
-## 6. Map of the evidence
+## 6. Paired source conversion
+
+P2 reuses 20 of the 62 Pueblo Nuevo excerpts. It holds the two EnCodec systems fixed and varies their input before neural encoding. The [earlier SpectroStream pilot](08_formatos/README.md) uses the same paired inputs and a separate matched-predictor comparison. No blocSonic or Jamendo track was converted in P2. Do not add P2 to the validation totals.
+
+### Without music or weights
+
+```sh
+make mp3-audit
+make mp3-stats
+```
+
+The first command requires only Python 3.12. It checks the [plan](pareto/mp3/plan.json), source manifest, 40 source conditions, hash links to Table 13, playback order, clock receipts, 160 timed reconstructions, summary and manuscript inputs. It checks the [earlier 1,360 pilot events](08_formatos/resultados/archivos.csv), the paired seeds and the 49 combinations in its summaries. The tests alter temporary copies to check that the audit rejects missing, mismatched or reordered readings. Hash comparisons cannot regenerate absent audio.
+
+The second command uses the pinned NumPy environment. It recomputes 50,000 paired draws on the 18 linked performer groups and separately the 20 recording IDs. The [independent implementation](pareto/mp3_crosscheck.py) uses group multiplicities, its own quantile interpolation and exact rational arithmetic for point estimates. See [protocol.md](pareto/mp3/protocol.md) for the estimator and timing order. Differences use full precision.
+
+Run `make mp3-rebuild` to write the reference tables, manuscript input, report and README excerpt to `salidas/pareto/within/mp3-duo/recomputed` from the raw observations. The output copies use publication-relative links. `make mp3-audit` compares the shipped files and verifies the [generated manuscript data](publicacion/resultados/formats/paired.json) against those records. [paired.csv](pareto/mp3/paired.csv) contains both comparisons side by side. SpectroStream columns marked `mean_bytes` average the eight archive sizes per track. DuoRVQ files use one frozen bundle.
+
+### Try it on a local recording
+
+The input-only check needs the EnCodec Python environment and FFmpeg with libmp3lame. It does not need any weights. Use at least six seconds of stereo WAV or FLAC at 44.1 or 48 kHz. Without an input the check uses 18 seconds of deterministic tones and filtered noise. Source files remain unchanged.
+
+```sh
+make compare-env
+make mp3-input
+make mp3-lossless-check
+make mp3-input AUDIO="/absolute/path/to/stereo.flac"
+# After obtaining the exact weights as described in Sections 3 and 4
+make mp3-own
+make mp3-own AUDIO="/absolute/path/to/stereo.wav"
+```
+
+`mp3-lossless-check` generates WAV and FLAC fixtures from the same integer samples at both rates. It verifies their equality before and after the MP3 path, with no network or learned predictors. When making your own control, quantize to a common integer signal once. Independently writing floating point to two 16-bit files can introduce different rounding.
+
+`mp3-input` and `mp3-own` keep up to 180 central whole seconds, use a single MP3 conversion at 320 kb/s and check duration, alignment, gain and both PCM hashes. A silent or atypical source can fail the alignment threshold. The full `mp3-own` command additionally runs both systems in a new worker for each version and checks the fixed file, indices, scale words and synthesized output. It reports a descriptive change in percentage points, with no timing claim or contribution to the study.
+
+### With authorized sources and the frozen predictors
+
+Work from the main checkout using the same output root as Section 4. Retain both original editions where supplied. The required material includes 20 primary excerpts and the 16 matching secondary WAVs in `$PARETO_OUT/within/source`, the warm-up development recording or its stored archives, the original EnCodec code and weights, the frozen EC6X bundle and C++17 reader. Use a clean work directory for a new replay. Machine, library and executable digests are checked on resume. For the exact [reference stack](pareto/mp3/environment.json) we used FFmpeg 9.1 with libmp3lame, libsndfile 1.2.2, SoundFile 0.14.0 and PyTorch 2.10.0. Other builds can change encoded MP3 metadata or PCM, upstream indices or synthesis. A hash mismatch stops the replay. Do not replace a failed example.
+
+```sh
+make mp3-sources                  # Reconstruct both inputs and check all pilot hashes
+make mp3-measure WJOBS=2         # Build archives on each input and verify exact decoding
+make mp3-status                   # Check progress without starting or replacing work
+make mp3-export
+make mp3-clock                    # Two serial passes. Avoid concurrent inference or benchmarks.
+make mp3-clock-export
+make mp3-analyze
+```
+
+Both measurement commands verify existing receipts and resume interrupted work. The clock includes synthesis, with both predictors and the shared model resident. Input transcoding, file I/O, weight loading and waveform checks are outside the clock. Exports go to `salidas/pareto/within/mp3-duo/export` by default. The working directory, encoded streams and receipts stay separate from [the shipped evidence](pareto/mp3/). Only the complete reports and allowed measurements belong in a research copy.
+
+With all 923 original sources from the four collections, `make mp3-probe` reruns FFprobe and SHA-256 over every distinct cohort entry and checks the [distribution manifest](08_formatos/resultados/delivered.csv). It cannot infer upstream mixing or encoding history. With the original two WF1 environments, frozen models, source editions and token streams, `make ss-format` replays the [earlier pilot](08_formatos/README.md), including its small training experiment, in its own work area. Neither step is necessary for statistical replication. Review the [terms and credits](publicacion/data-rights.md) before obtaining recordings. No command publishes data.
+
+## 7. Map of the evidence
 
 | Question | Primary evidence |
 |---|---|
@@ -165,6 +219,8 @@ For a clean replay, use the source preparation and archive steps in Section 4. A
 | Can results be reconstructed? | [Main estimates](publicacion/resultados/tables/main.csv), [decision](publicacion/resultados/tables/decision.json), [direct verification](publicacion/resultados/direct-audit.json), [all tables](publicacion/resultados/tables/) |
 | Does the EC6X saving transfer? | [Complete pairs](publicacion/resultados/ec6x/pairs.csv), [estimates](publicacion/resultados/ec6x/summary.csv), [sensitivity](publicacion/resultados/ec6x/sensitivity.csv), [separate decision](publicacion/resultados/ec6x/decision.json) and [fitting provenance](publicacion/resultados/ec6x/provenance.json) |
 | How does the released LM compare on all three costs? | [P1 report](pareto/results/REPORT.md), [clock readings](pareto/results/timings.csv), [bounds](pareto/results/summary.csv), [checks](pareto/results/robustness.csv), [inventory](pareto/results/models.json) and [joint decision](pareto/results/decision.json) |
+| Did MP3 change the advantage on the same excerpts? | [Plan](pareto/mp3/protocol.md), [events](pareto/mp3/files.csv), [side-by-side results](pareto/mp3/paired.csv), [DuoRVQ tracks](pareto/mp3/tracks.csv), [clocks](pareto/mp3/clocks.csv), [intervals](pareto/mp3/estimates.json) and [paper input](publicacion/resultados/formats/paired.json) |
+| What happened in SpectroStream? | [Pilot and controls](08_formatos/README.md), [per-track contrasts](08_formatos/resultados/por_tema.csv), [post-hoc groups](08_formatos/resultados/by_initial_sign.csv), [small fits](08_formatos/resultados/ajustes.csv) and [all comparisons](08_formatos/resultados/resumen.csv) |
 | Which comparison gave 12.66%? | [Earlier contrasts](publicacion/resultados/previo/contrasts.csv) and [different playback endpoint](publicacion/resultados/previo/playback.csv) |
 | How does the reader work? | [Native kernels](publicacion/codigo/native/), [NumPy implementation](publicacion/codigo/reference_wf.py), [procedure](publicacion/codigo/evaluate.py) and [timing](publicacion/codigo/timing.py) |
 

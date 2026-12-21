@@ -198,7 +198,7 @@ The earlier comparison used seed 8128, unequal capacity and development-selected
 
 @table playback
 
-The local integer port was fastest on this subset. The validation measured storage only.
+The local integer port was fastest on this subset. The original validation measured storage. The main paper reports the later playback runs alongside file sizes. Section S14 gives the paired timings.
 
 ### Checking the EC6X comparison
 
@@ -208,13 +208,79 @@ We reproduced the hashes of 128 historical EC6X files and one LM control. For ea
 
 For Δ, draws for original Jamendo (seed 20261220) are independent of each validation sample (20261219). Intervals omit profile selection. {{ec6x_checks}}
 
+@page Source format
+
+## S12. Changing the test audio or the training source
+
+{{format_audit}}
+
+### Frozen SpectroStream predictors
+
+The pilot kept all eight WF1 pairs fixed on 20 tracks from 18 performer groups. We report savings relative to Past.
+
+@table pilot
+
+{{pilot_detail}}
+
+### Training on matched sources
+
+We sorted the 16 matched recordings by a hash of their IDs with a fixed prefix. We used 10 for fitting, two for development and the remaining four with the four primary WAVs for testing. No performer group crossed splits. We retained the final step of 420 updates for two seeds per source. The two lossless fits check repeatability.
+
+@table mini
+
+{{fitting_detail}}
+
+@page Recording pairs
+
+## S13. Reconstructing paired inputs
+
+The same central 180 seconds went through FFmpeg with libmp3lame at 320 kb/s stereo and the native sampling rate. A seekable file with Xing metadata preserved delay and padding information. We decoded with libsndfile. For the four primary WAVs we made FLAC controls. The other 16 had matching label editions. All WAV and FLAC pairs gave identical PCM.
+
+We required matching lengths and zero lag in a search over 4,096 samples in either direction at the loudest second of each third. All normalized correlations exceeded 0.95. We resampled to 48 kHz, applied the gain computed from the original to both versions and checked for clipping before rounding to signed 16-bit samples. P2 reproduced the pilot’s MP3 and PCM digests.
+
+@table paired_tracks
+
+{{pilot_changes}}
+
+### What exactness covers
+
+Within each condition we checked the entire codec container after reading. We reused the original SpectroStream indices only after matching the PCM hashes and checked a fresh encode of both input versions for one control. For P2 we rebuilt both EnCodec versions. The original files matched Table 13 byte for byte. Both systems reproduced the indices, scales and waveform of the corresponding EnCodec version. Lossy conversion changes the signal before EnCodec.
+
+@page Paired inference and playback
+
+## S14. Estimation and playback for DuoRVQ
+
+We fixed P2 after seeing the pilot and original sizes, before measuring MP3 versions in EnCodec. The frozen pair used mode 4519 and group zero. Archive bytes exclude the intermediate MP3 and installed weights.
+
+### Paired change in complete-file savings
+
+We resampled the 18 groups, sorted by ID, with replacement 50,000 times. Each draw sums four byte counts per group. Both analyses initialize NumPy PCG64 with 20261221. Intervals interpolate the 2.5th and 97.5th percentiles and condition on these materials and models.
+
+@table paired_bounds
+
+{{group_detail}}
+
+### Full playback from memory
+
+We warmed both paths on a development recording. P2 balanced the first source and decoder by hashed rank, shifted the second pass by 11 places and reversed both orders for each recording. The clocks cover the resident reader through synthesis. File reads, model loading, output checks and source preparation are excluded.
+
+@table paired_times
+
+{{cpu_context}}
+
 @page Reproduction
 
-## S12. Reproducing the evidence
+## S15. Reproducing the evidence
+
+### EnCodec predictor inventory
+
+{{system_install}}
 
 ### Portable checks
 
-Run **make audit** to verify the manifest, plans, pairing, inputs and coverage with Python’s standard library. **make tables** uses NumPy to recalculate the matched and EC6X estimates from individual records. Each has a second statistical implementation. **make vectors** builds the reader and tests synthetic networks. **make paper** rebuilds Markdown and PDF from one source using Python and pdfLaTeX.
+Run **make check** to verify the manifest, plans, pairing, inputs and coverage with Python’s standard library. **make tables** uses NumPy to recalculate the matched and EC6X estimates from individual records. Each has a second statistical implementation. **make vectors** builds the reader and tests synthetic networks. **make paper** rebuilds Markdown and PDF from one source using Python and pdfLaTeX.
+
+**make mp3-audit** checks the pilot, the delivered-format manifest, the P2 records and the paper inputs without audio. **make mp3-stats** independently recomputes the paired intervals. The reproduction guide lists the full replay commands.
 
 **make quickstart** downloads pinned codecs and tests six CPU models on generated audio or a local stereo WAV or FLAC. It uses adjacent segments and 16 updates per model. It checks exact recovery and contributes no study observations.
 

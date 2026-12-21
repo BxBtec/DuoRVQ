@@ -35,8 +35,8 @@ class Paper:
     subject='When does within-frame context save bits in neural audio recoding?'
     prefix=''
     source_file='paper.in.md'
-    expected_pages=12
-    expected_figures=4
+    expected_pages=14
+    expected_figures=5
     byline='Research manuscript for private review · December 2026'
     def __init__(self,study):
         self.s=study
@@ -151,7 +151,7 @@ class Paper:
         md='\n'.join(self.md)+'\n'
         if not self.s.proof and (EMPTY in md or '〈' in md or 'pending' in md.lower()):raise ValueError('Unresolved text')
         return md,'\n'.join(self.tex)+'\n'
-def build(root,content,strict=True,pages_expected=12,stem='within-frame'):
+def build(root,content,strict=True,pages_expected=Paper.expected_pages,stem='within-frame'):
     root.mkdir(parents=True,exist_ok=True)
     md,tex=content
     if md:(root/('paper.md' if stem=='within-frame' else 'supplement.md')).write_text(md)

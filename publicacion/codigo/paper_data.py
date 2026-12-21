@@ -125,7 +125,7 @@ class Study:
             ['Sample','Role','Distribution','Acts','Hours'],
             [[PANEL[p],purpose,source,str(self.n[p]),hour(self.n[p]*180)]
             for p,purpose,source in zip(PANELS,('Primary external','Reserved replication',
-             'Additional replication','Exploratory bridge'),('FLAC or WAV','MP3','FLAC','MP3'))],
+             'Additional replication','Exploratory bridge'),('58 FLAC, 4 WAV','MP3, 320 kb/s','49 FLAC','MP3, 320 kb/s'))],
             'The new tests use disjoint artist keys. No cohort contributes any weight to another cohort’s estimate.',left=3)
         cells=[]
         for k,label,body in zip(K,('ECDC v0','SS10','MS10'),('150 nominal','25','12.5')):
@@ -219,6 +219,8 @@ class Study:
              breaks=(3,),size=9.35)
         import ec6x_paper
         out['ec6x']=ec6x_paper.table(self.proof)
+        import format_paper
+        out.update(format_paper.table(self.proof))
         return out
 
     def counts(self,r):
@@ -226,7 +228,8 @@ class Study:
 
     def content(self):
         import ec6x_paper
-        values={'chip':self.env['chip'],**ec6x_paper.text(self.proof)}
+        import format_paper
+        values={'chip':self.env['chip'],**ec6x_paper.text(self.proof),**format_paper.text(self.proof)}
         required=['archives','primary_abstract','primary_decision','replication_abstract','cpu_abstract','primary_result','primary_variability',
            'replication_result','depth_result','swap_result','cpu_detail','tradeoff','subset_result',
            'discussion','verification','conclusion']
@@ -240,7 +243,7 @@ class Study:
             value=float(r['saving_pct' if unit=='percent' else 'difference'])
             return (fmt(abs(value),2 if unit=='percent' else 1)+('%' if unit=='percent' else ' bytes')+
                     (' smaller' if value>0 else ' larger' if value<0 else ' (no change)'))
-        values['primary_abstract']=(f"On {self.n['external']} held-out Pueblo Nuevo acts, files using the current "
+        values['primary_abstract']=(f"For {self.n['external']} Pueblo Nuevo recordings delivered as FLAC or WAV, files using the current "
               "frame were "+trio([change(r)+' for '+NAME[k] for r,k in zip(a,K)])+".")
         if self.decision['above_one_point_all_three']:
             values['primary_decision']='All three adjusted interval lower limits exceeded the prespecified one-percentage-point threshold.'
@@ -258,8 +261,8 @@ class Study:
             "three-minute files using Current were on average "+
             trio([change(r,'bytes')+' for '+NAME[k] for r,k in zip(a,K)])+".")
         jr,bs=[self.main('ss',p) for p in ('replica','transfer')]
-        values['replication_abstract']=(f"For SpectroStream, files were {change(jr)} on {jr['artists']} reserved "
-                     f"Jamendo artists and {change(bs)} on {bs['artists']} blocSonic acts.")
+        values['replication_abstract']=(f"SpectroStream files were {change(jr)} on {jr['artists']} reserved "
+                     f"Jamendo MP3s and {change(bs)} on {bs['artists']} blocSonic FLACs.")
         writing=read(TEXT/'interpretation.json')
         if set(required)-values.keys()!=writing.keys():raise ValueError('Interpretation keys')
         values.update(self.interpret(writing))

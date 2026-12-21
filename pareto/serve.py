@@ -8,6 +8,9 @@ ROOT=Path(__file__).resolve().parents[1]
 PAGES={'/':'index.html','/index.html':'index.html',
     '/REPRODUCE.md':'REPRODUCE.md','/pareto/protocol.md':'pareto/protocol.md',
     '/pareto/results/REPORT.md':'pareto/results/REPORT.md',
+    '/pareto/mp3/REPORT.md':'pareto/mp3/REPORT.md',
+    '/pareto/mp3/protocol.md':'pareto/mp3/protocol.md',
+    '/08_formatos/README.md':'08_formatos/README.md',
     '/publicacion/output/pdf/within-frame.pdf':'publicacion/output/pdf/within-frame.pdf',
     '/publicacion/output/pdf/supplement.pdf':'publicacion/output/pdf/supplement.pdf'}
 MIME={'.html':'text/html; charset=utf-8','.md':'text/plain; charset=utf-8','.pdf':'application/pdf'}

@@ -85,10 +85,8 @@ def text(proof,extra=False):
         raise ValueError('Review the EC6X interpretation against the new evidence')
     gains=[float(s[p]['saving_pct']) for p in current]
     limits=fmt(min(gains))+'% to '+fmt(max(gains))+'%'
-    abstract=(f"In a separate comparison of complete systems, EC6X saved {original} against "
-              f"Meta’s official EnCodec language model on the original Jamendo sample. All "
-              f"{ly['n']} validation files were smaller with EC6X and yielded identical EnCodec output. "
-              f"Savings totaled {field(ly,'saving_pct')}% and ranged from {limits} by collection.")
+    abstract=(f"Separately, DuoRVQ (EC6X) saved {original} against Meta’s EnCodec language model on original "
+              f"Jamendo and {field(ly,'saving_pct')}% over {ly['n']} validation files with identical EnCodec output.")
     gaps=[fmt(-float(s[p]['gap_pp'])) for p in current]
     status=(f"EC6X produced smaller files on all {ly['n']} validation tracks (Figure 4). Savings fell by {gaps[0]} percentage points on reserved "
             f"Jamendo, {gaps[1]} on Pueblo Nuevo and {gaps[2]} on blocSonic. All three adjusted intervals "

@@ -152,8 +152,9 @@ def markdown(data):
         'are below the historical point. The joint test asks whether both savings are positive.',
         '* Changes in model architecture, precision, mixing, file framing and code all contribute to this '
         'system comparison. Only the separate parameter-matched WF1 comparison addresses within-frame conditioning. '
-        'Different source formats occur in different collections. This design cannot isolate the effect of MP3 '
-        'versus lossless inputs. A same-master, paired transcoding study would be needed.',
+        'P1 compares different recordings from each collection. The [P2 follow-up](../mp3/REPORT.md) '
+        'holds the recording fixed and measures the effect of a 320 kb/s MP3 round trip on 20 Pueblo Nuevo '
+        'excerpts. It also reports the separate SpectroStream pilot and the delivered source formats.',
         f"* First pair started {d['start']}. Last pair ended {d['end']}. The local timestamps are unauthenticated. "
         f"The [plan](../plan.json) has SHA-256 `{d['plan']}`.",
         '',

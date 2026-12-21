@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Many neural audio codecs emit several discrete indices per frame. Can the indices already decoded in a frame reduce storage at a fixed model size and training budget? We trained eight predictor pairs for each of three frozen stereo codecs. One branch used lower levels of the current frame. Its control used the same levels one frame earlier. All {{archives}} matched and switched archives restored the codec indices and side data exactly. {{primary_abstract}} {{primary_decision}} {{replication_abstract}} {{cpu_abstract}} {{ec6x_abstract}} The original audio codecs remain lossy.
+Can previously decoded indices in a frame reduce storage at fixed model capacity? We trained eight predictor pairs for each of three frozen stereo codecs on Jamendo MP3 at 320 kb/s. One branch used lower levels of the current frame, the other the same levels one frame earlier. All {{archives}} archives restored the indices and side data. {{primary_abstract}} {{primary_decision}} {{replication_abstract}} {{format_abstract}} {{cpu_abstract}} {{ec6x_abstract}} {{duo_abstract}}
 
 @figure main
 
@@ -80,7 +80,7 @@ Within each of eight seed pairs per codec, we checked hashes of the initial tens
 
 ### Fitting and development
 
-We used the Jamendo portion of ManyMusic Stimuli with MTG-Jamendo identifiers and file hashes [@mtg,many]. In a pre-existing split of 525 artist IDs, artist hashes assigned 128 to an exploratory test and 32 to development. Among 532 candidate training recordings, three exact duplicate files and three single-channel files were removed. An acoustic audit also identified the same performance under two names. We quarantined the training copy. The final fit used 525 excerpts by 362 artists, or 26.25 hours, with 32 separate development excerpts. No new evaluation recording entered fitting or stopping.
+We used the Jamendo portion of ManyMusic Stimuli with MTG-Jamendo identifiers and file hashes [@mtg,many]. In a pre-existing split of 525 artist IDs, artist hashes assigned 128 to an exploratory test and 32 to development. Among 532 candidate training recordings, three exact duplicate files and three single-channel files were removed. An acoustic audit also identified the same performance under two names. We quarantined the training copy. The final fit used 525 MP3 excerpts by 362 artists (26.25 hours) and 32 separate development excerpts, all at 320 kb/s. No new evaluation recording entered fitting or stopping.
 
 @table samples
 
@@ -140,7 +140,7 @@ We resampled artist rows and seed columns independently with replacement, retain
 
 @table replications
 
-{{replication_result}} Original Jamendo informed the hypothesis.
+{{replication_result}} {{format_near}}
 
 @page Level analysis
 
@@ -204,9 +204,9 @@ The first three rows of Table 12 compare a temporal predictor with a larger one 
 
 @page EnCodec system validation
 
-## 9. EC6X versus Meta’s EnCodec language model
+## 9. DuoRVQ versus Meta’s EnCodec language model
 
-On the original Jamendo sample, EC6X saved **{{ec6x_original}}** against the official LM in EnCodec 0.1.1 [@encodecimpl]. We chose this two-predictor profile for validation after seeing that result and the matched study. We fixed a separate protocol before scoring either system on the three remaining samples. Both used the same four-level, 48 kHz stereo representation at a nominal 6 kb/s.
+We call the EC6X profile DuoRVQ. On original Jamendo it saved **{{ec6x_original}}** against the official LM in EnCodec 0.1.1 [@encodecimpl]. We chose this two-predictor profile for validation after seeing that result and the matched study. We fixed a separate protocol before scoring either system on the three remaining samples. Both used the same four-level, 48 kHz stereo representation at a nominal 6 kb/s.
 
 ### What changed in EC6X
 
@@ -222,35 +222,77 @@ EC6X pairs a predictor of width 320 with a network initialized from Meta’s LM 
 
 {{ec6x_storage}} Weight formats and precision differ. Each validation pair recovered the same indices and scales and yielded identical float32 audio with the shared synthesizer. Because the predictors, adaptation and framing all changed, this contrast cannot isolate the effect of the prefix.
 
+@page Paired source test
+
+## 10. What changes after an MP3 round trip?
+
+The fitting material and both Jamendo samples arrived as MP3 at 320 kb/s. The labels supplied WAV or FLAC. We used all 20 Pueblo Nuevo recordings with a WAV and a lossless control, irrespective of the original result. Four had primary WAVs and 16 had matching WAV and FLAC editions.
+
+We compared each 180 s original with the same excerpt encoded once with LAME at 320 kb/s and decoded before the neural codec. Gain, alignment and predictors stayed fixed. Each saving is 100 times one minus the ratio of total file bytes to the corresponding reference total.
+
+@table paired
+
+### Two comparisons on the same recordings
+
+{{format_result}} {{system_result}} {{system_change}}
+
+The paired interval includes zero. We found no evidence that MP3 widens DuoRVQ’s lead and did not test equivalence. The SpectroStream pilot preceded this follow-up (P2). Both reuse 20 tracks and leave the primary decision intact. We did not transcode blocSonic. The MP3 step changes the audio. Exactness refers to decoding the same neural representation within each input condition.
+
+@figure source
+
+@page System costs
+
+## 11. Does DuoRVQ reduce all three costs?
+
+The matched study held the reader fixed. We timed both systems through synthesis on one Apple M5 Max thread across four collections (P1) and in the paired MP3 trial (P2). Files and models were resident. We excluded loading, output checks and MP3 conversion.
+
+@table paired_cost
+
+{{system_read}} {{p1_means}}
+
+### Uncertainty across recordings
+
+P1 measured 366 tracks and repeated 12 per collection twice. We used the first pass and 50,000 paired artist resamples per collection. Bonferroni intervals for the six validation estimates use quantiles 1/240 and 239/240. The joint rule also required a smaller installed predictor and exact decoding.
+
+@table p1_joint
+
+{{p1_joint}}
+
+### What the comparison covers
+
+{{model_comparison}}
+
+DuoRVQ has more parameters. It uses native integer code while the official LM runs through Python and PyTorch. A local integer port used less CPU on a 12-track subset with larger files on average (Table S15). Our comparison covers two implementations on this machine. It cannot establish a global Pareto frontier.
+
 @page Interpretation
 
-## 10. Interpretation and limits
+## 12. Interpretation and limits
 
 {{discussion}}
 
 ### Scope of generalization
 
-The primary catalogue is a convenience sample with one deterministic excerpt per act. Artist IDs and our finite alignment search can miss shared musicians, samples and alternate versions. Repertoire, production history and source format change together between Jamendo and the labels.
+The main sample uses one fixed excerpt per act. Our artist and signal checks may miss shared performers, samples and alternate versions. Repertoire, production and source format vary by catalogue.
 
-### Could prior MP3 coding explain the reversal?
+### How much can input format explain?
 
-We fitted the paired predictors on indices from MP3 recordings. They see codec indices after decoding and resampling. WAV and FLAC editions yielded identical PCM in 16 paired checks. Prior MP3 coding could change which index patterns transfer. The 17–20 kHz subsets in Table 11 retain the reversal, but band energy cannot establish its cause or audibility. A future paired test could compare each lossless excerpt with a time-aligned MP3 round trip, holding gain, predictors and repertoire fixed. Varying the training source separately would test whether matching it matters.
+Current beat Past on all 20 MP3 versions in SpectroStream. WAV and FLAC gave identical PCM in our controls. An MP3 pass changed the input to both codecs. It cannot tell us how a release was produced, why the full catalogues differed or whether listeners would hear the change.
+
+{{training_short}} The trial used fewer updates and much less music. Neither EnCodec system was retrained.
 
 ### Other limits
 
-Eight paired seeds give limited information about training variability. The crossed bootstrap can be conservative for interactions and omits earlier architecture search. A different temporal baseline, frame order or training budget could change the result.
+Eight seeds limit inference on training variability. Crossed intervals can be conservative and omit architecture search. Different baselines, level orders or budgets could change the result.
 
-Three-minute files amortize overhead. We did not test short clips, random access, packet loss, live deadlines or parallel decoding. Exact recoding preserves the input to a fixed synthesizer. We conducted no listening test.
+Three-minute excerpts amortize overhead. We did not test short files, random access, packet loss, live deadlines, parallel decoding or perceptual quality.
 
 ### Evidence and reproducibility
 
-Local checksums document consistency without an independent timestamp. The supplement provides measurements, fit traces, exclusions, code, versions and commands to rebuild the tables. {{verification}}
-
-The review copy excludes recordings, indices and weights. The full procedure checks source and model hashes. A short local check accepts generated tones or a supplied recording. It tests implementation only.
+{{verification}} The review kit includes code, measurements, exclusions and versions. Its hashes lack an independent timestamp. Full reproduction requires authorized music and weights. The short test accepts generated or local audio.
 
 ### Conclusion
 
-{{conclusion}} {{ec6x_conclusion}}
+{{conclusion}} {{format_conclusion}} {{ec6x_conclusion}}
 
 ### Acknowledgments
 

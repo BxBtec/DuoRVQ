@@ -7,7 +7,8 @@ def check_documents(manifest):
     # Check only new study documents. Historical plans intentionally retain
     # references to old local artifacts outside the current package.
     files=[ROOT/'README.md', ROOT/'REPRODUCE.md', ROOT/'NOTICE.md',F/'paper.md',F/'supplement.md',F/'EC6X.md',F/'data-rights.md']
-    files+=list(PROTO.glob('*.md'))+[ROOT/'pareto/results/REPORT.md',ROOT/'pareto/protocol.md']
+    files+=list(PROTO.glob('*.md'))+[ROOT/'pareto/results/REPORT.md',ROOT/'pareto/protocol.md',
+        ROOT/'pareto/mp3/protocol.md',ROOT/'pareto/mp3/REPORT.md',ROOT/'08_formatos/README.md']
     n=0
     for p in files:
         body=p.read_text(encoding='utf-8')
@@ -35,8 +36,8 @@ def check_documents(manifest):
                     tables+=1
                     cols=line.count('|')
                 assertf(cols==line.count('|') and line.endswith('|'),('Malformed table',p,tables))
-            assertf(tables==(13 if p.name=='paper.md' else 16),('Table coverage',p,tables))
-    print('Verified',n,'local references and 29 Markdown tables')
+            assertf(tables==(16 if p.name=='paper.md' else 21),('Table coverage',p,tables))
+    print('Verified',n,'local references and 37 Markdown tables')
 def verify():
     lines=(ROOT/'SHA256SUMS').read_text().splitlines()
     seen=set()

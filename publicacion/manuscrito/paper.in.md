@@ -12,9 +12,7 @@ Can previously decoded indices in a frame reduce storage at fixed model capacity
 
 ## What is gained by reading in order?
 
-Suppose a music library already stores the indices produced by a neural codec. A better probability model can shrink the files while preserving every index the audio decoder will receive. One source of predictability is the order of indices within a frame. A model that predicts all indices in parallel from earlier frames forgoes this information [@encodec]. Using it requires the reader to wait for earlier indices in each frame.
-
-We compare the ordered prefix with a past-only shortcut at equal capacity in the same serial reader (Figure 1). We also test a complete EnCodec storage system against the published implementation. Its total saving cannot identify the contribution of any one component.
+A model that predicts a whole frame from past frames [@encodec] forgoes information in indices already read. We measure how much this information saves at fixed capacity (Figure 1). The separate DuoRVQ comparison with Meta measures the combined effect of several changes.
 
 @page Background
 
@@ -232,11 +230,11 @@ We compared each 180 s original with the same excerpt encoded once with LAME at 
 
 @table paired
 
-### Two comparisons on the same recordings
+### Which recordings changed sign?
 
 {{format_result}} {{system_result}} {{system_change}}
 
-The paired interval includes zero. We found no evidence that MP3 widens DuoRVQ’s lead and did not test equivalence. The SpectroStream pilot preceded this follow-up (P2). Both reuse 20 tracks and leave the primary decision intact. We did not transcode blocSonic. The MP3 step changes the audio. Exactness refers to decoding the same neural representation within each input condition.
+The paired interval includes zero. We found no evidence that MP3 widens DuoRVQ’s lead and did not test equivalence. The SpectroStream pilot preceded this follow-up (P2). Both reuse 20 tracks and leave the primary decision intact. The pilot had no blocSonic recordings. The MP3 step changes the audio. Exactness refers to decoding the same neural representation within each input condition.
 
 @figure source
 
@@ -276,7 +274,7 @@ The main sample uses one fixed excerpt per act. Our artist and signal checks may
 
 ### How much can input format explain?
 
-Current beat Past on all 20 MP3 versions in SpectroStream. WAV and FLAC gave identical PCM in our controls. An MP3 pass changed the input to both codecs. It cannot tell us how a release was produced, why the full catalogues differed or whether listeners would hear the change.
+The 14 losses were selected by outcome. Their change cannot be generalized to all of Pueblo Nuevo or blocSonic. WAV and FLAC gave identical PCM in our matched controls. An MP3 pass changed the input to both codecs. It cannot tell us how a release was produced, why the full catalogues differed or whether listeners would hear the change.
 
 {{training_short}} The trial used fewer updates and much less music. Neither EnCodec system was retrained.
 

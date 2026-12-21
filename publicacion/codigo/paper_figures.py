@@ -45,41 +45,66 @@ def label(q):
 
 def primary(study):
     from paper_data import PANELS,PANEL
-    title='Complete-file savings by collection and codec'
-    note=('Each row uses the same eight seed pairs per codec. Positive values mean smaller files with Current. '
-          'Whiskers show pointwise 95% intervals resampling acts and seeds. Only Pueblo Nuevo determines '
-          'the primary decision, with adjusted intervals in Table 4. Original Jamendo is exploratory.')
-    alt='Tables 4 and 6 provide the estimates and intervals. Each sample is analyzed separately.'
+    from format_paper import data
+    title='Original savings and the initial SpectroStream losses'
+    note=('Top, the original results with 95% intervals over acts and seeds. Positive means smaller files with '
+          'Current. Only Pueblo Nuevo determines the primary decision (Table 4). Bottom, a post hoc subset '
+          'of the 20-track pilot. Both percentages use the same 14 tracks. The pilot did not include blocSonic.')
     if study.proof:
-        return Figure(title,frame([rect(0,.05,16.32,3.74,'mist'),node(8.16,1.9,'Estimates pending',color='slate')],3.85),note,alt)
+        return Figure(title,frame([rect(0,.05,16.32,6.68,'mist'),node(8.16,3,'Estimates pending',color='slate')],6.8),
+                      note,'Results withheld in layout proof.')
+    loss=data()['by_initial_sign']['loss']
+    def percent(v,plus=False):
+        return fmt(v,2,plus).replace('−',r'\ensuremath{-}')+r'\%'
+    def tone(v):
+        return 'copper' if v<0 else 'ocean'
+    alt=(f"Of the 20 Pueblo Nuevo pilot recordings, {loss['n']} cost more with Current than Past. "
+         f"On those same recordings, savings moved from {fmt(loss['original_pct'],2,True)}% to "
+         f"{fmt(loss['mp3_pct'],2,True)}% after MP3. All {loss['mp3_wins']} then cost less with Current.")
     values=[float(study.main(k,p)[q]) for k in K for p in PANELS for q in ('cross95_lo','cross95_hi')]
     extent=max(12,ceil(max(abs(x) for x in values)))
     tick=10 if extent==12 else extent
-    parts=[rect(.01,2.56,16.31,.63,'mist',roundcorner=1.8),
-           line(.05,1.27,16.29,1.27,'fine',.58)]
-    for i,p in enumerate(PANELS):
-        parts.append(node(.12,2.88-.65*i,PANEL[p],'ink' if i!=3 else 'slate',9.25,'west',i==0))
+    formats={'external':'58 FLAC, 4 WAV','replica':'127 MP3','transfer':'49 FLAC','historical':'128 MP3'}
+    y0=5.14
+    parts=[node(.10,6.56,'Current versus Past · File savings','ink',10.05,'west',True),
+           node(16.22,6.56,'Trained on Jamendo MP3 at 320 kb/s','slate',9.05,'east'),
+           line(.05,6.248,16.29,6.248,'edge',.6),
+           rect(.01,y0-.385,16.31,.77,'mist',roundcorner=1.8),
+           line(.05,3.04,16.29,3.04,'fine',.58),
+           node(.10,5.91,'Delivered input','slate',9.15,'west',True)]
+    for row,p in enumerate(PANELS):
+        y=y0-.84*row
+        parts.extend([node(.10,y+.145,PANEL[p],'ink' if row!=3 else 'slate',9.05,'west',row==0),
+                      node(.10,y-.176,formats[p],'slate',8.35,'west')])
     for j,k in enumerate(K):
         left=3.23+4.44*j
-        mid=left+1.41
-        def x(t):return mid+1.41*float(t)/extent
-        parts.append(node(mid,3.56,NAME[k],'ink',9.7,'center',True))
+        mid=left+1.36
+        def x(t):return mid+1.36*float(t)/extent
+        parts.append(node(mid,5.91,NAME[k],'ink',9.75,'center',True))
         for h in (-tick,0,tick):
-            parts.extend([line(x(h),.59,x(h),3.18,'edge' if h==0 else 'fine',.8 if h==0 else .5),
-                          node(x(h),.28,label(h)+r'\%','slate',8.25)])
-        for i,p in enumerate(PANELS):
+            parts.extend([line(x(h),2.25,x(h),5.55,'edge' if h==0 else 'fine',.8 if h==0 else .5),
+                          node(x(h),1.97,label(h)+r'\%','slate',8.25)])
+        for row,p in enumerate(PANELS):
             r=study.main(k,p)
             avg=float(r['saving_pct'])
-            color='copper' if avg<0 else 'ocean'
-            y=2.88-.65*i
+            color=tone(avg)
+            y=y0-.84*row
             l,h=x(r['cross95_lo']),x(r['cross95_hi'])
             lower,upper=sorted((mid,x(avg)))
-            value=fmt(avg).replace('−',r'\ensuremath{-}')+r'\%'
-            parts.extend([rect(lower,y-.106,upper-lower,.212,color),
-                          line(l,y,h,y,'ink',.94),line(l,y-.072,l,y+.072,'ink',.84),
-                          line(h,y-.072,h,y+.072,'ink',.84),
-                          node(left+4.11,y,value,color,9.1,'east',True)])
-    return Figure(title,frame(parts,3.85),note,alt)
+            parts.extend([rect(lower,y-.114,upper-lower,.228,color),
+                          line(l,y,h,y,'ink',.94),line(l,y-.075,l,y+.075,'ink',.84),
+                          line(h,y-.075,h,y+.075,'ink',.84),
+                          node(left+4.11,y,percent(avg),color,9.1,'east',True)])
+    parts+=[line(.05,1.655,16.29,1.655,'edge',.6),
+            node(.1,1.30,'SpectroStream · Pueblo Nuevo pilot','ink',9.55,'west',True),
+            node(16.22,1.30,'Same initial losses before and after MP3 at 320 kb/s','slate',8.9,'east'),
+            rect(.01,.06,16.31,.91,'mist',roundcorner=2),
+            node(.22,.52,f"{loss['n']} initial losses among 20 tracks",'ink',9.35,'west',True),
+            node(7.74,.52,percent(loss['original_pct'],True),'copper',10.8,'east',True),
+            line(8.0,.52,8.91,.52,'slate',.78,',->'),
+            node(9.17,.52,percent(loss['mp3_pct'],True),'ocean',10.8,'west',True),
+            node(16.02,.52,f"{loss['mp3_wins']} of {loss['n']} became wins",'ocean',9.45,'east',True)]
+    return Figure(title,frame(parts,6.80),note,alt)
 
 def route(study,focus=None):
     if focus not in (None,'Past','Current'):raise ValueError(focus)
@@ -145,8 +170,8 @@ def depth(study):
 
 def source_change(study):
     from format_paper import data
-    title='Each recording before and after an MP3 round trip'
-    note=('Each line joins the two savings for one recording. Copper marks an initial loss. Both plots use the same '
+    title='DuoRVQ on all 20 tracks and SpectroStream on its initial losses'
+    note=('The left panel keeps all 20 tracks. The right panel selects the 14 initial losses after observing the original results. Both panels use the same '
           'vertical scale. Some lines overlap. Table S19 lists all paired values.')
     h=5.25
     if study.proof:
@@ -158,7 +183,7 @@ def source_change(study):
         return 2.55+1.92*v/extent
     parts=[]
     for i,(head,a,b) in enumerate([('DuoRVQ vs. the EnCodec LM','original_pct','mp3_pct'),
-                                    ('Current vs. Past in SpectroStream','ss_wav_pct','ss_mp3_pct')]):
+                                    ('SpectroStream · 14 initial losses','ss_wav_pct','ss_mp3_pct')]):
         x=1.26+i*8.22
         w=6.61
         parts.append(rect(x,.61,w,3.88,'mist',roundcorner=1.4))
@@ -171,6 +196,7 @@ def source_change(study):
         parts.extend([node(left-.15,.24,'Original','slate',8.7,'west'),
                       node(right+.15,.24,'After MP3','slate',8.7,'east')])
         for t in tracks:
+            if i==1 and t[a]>=0:continue
             u,v=y(t[a]),y(t[b])
             color='copper' if t[a]<0 else 'ocean'
             parts.extend([line(left,u,right,v,color,.62,',opacity=.83'),
@@ -178,7 +204,7 @@ def source_change(study):
     changes=sum(t['ss_wav_pct']<0<t['ss_mp3_pct'] for t in tracks)
     largest=max(abs(t['shift_pp']) for t in tracks)
     alt=(f'For DuoRVQ, the largest absolute shift was {fmt(largest,3)} percentage points. '
-         f'For SpectroStream, {changes} of the {len(tracks)} lines cross zero from below.')
+         f'All {changes} SpectroStream losses became wins. The panels cover different subsets.')
     return Figure(title,frame(parts,h),note,alt)
 
 

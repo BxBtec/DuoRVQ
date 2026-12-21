@@ -4,21 +4,19 @@ Research manuscript for private review · December 2026
 
 ## Abstract
 
-Can previously decoded indices in a frame reduce storage at fixed model capacity? We trained eight predictor pairs for each of three frozen stereo codecs on Jamendo MP3 at 320 kb/s. One branch used lower levels of the current frame, the other the same levels one frame earlier. All 20,544 archives restored the indices and side data. For 62 Pueblo Nuevo recordings delivered as FLAC or WAV, files using the current frame were 5.12% smaller for EnCodec, 7.67% larger for SpectroStream and 7.81% smaller for MOSS Nano. All three adjusted 98⅓% intervals excluded zero. The reversal for SpectroStream contradicted the prediction of savings for all three codecs. SpectroStream files were 5.10% smaller on 127 reserved Jamendo MP3s and 8.42% larger on 49 blocSonic FLACs. After a 320 kb/s MP3 round trip on 20 Pueblo Nuevo recordings, SpectroStream savings moved from −5.07% to +5.22% at fixed weights. In 14,880 timed reads, first-pass ratios of processor time ranged from 0.9976 to 1.0022. Each 95% interval from resampling artists and seeds included one. Separately, DuoRVQ (EC6X) saved 14.46% against Meta’s EnCodec language model on original Jamendo and 12.58% over 238 validation files with identical EnCodec output. On the same 20 paired excerpts, its saving changed from 12.28% to 12.26% after MP3 (−0.021 percentage points, paired 95% interval [−0.051, +0.008]).
+Can previously decoded indices in a frame reduce storage at fixed model capacity? We trained eight predictor pairs for each of three frozen stereo codecs on Jamendo MP3 at 320 kb/s. One branch used lower levels of the current frame, the other the same levels one frame earlier. All 20,544 archives restored the indices and side data. For 62 Pueblo Nuevo recordings delivered as FLAC or WAV, files using the current frame were 5.12% smaller for EnCodec, 7.67% larger for SpectroStream and 7.81% smaller for MOSS Nano. All three adjusted 98⅓% intervals excluded zero. The reversal for SpectroStream contradicted the prediction of savings for all three codecs. SpectroStream files were 5.10% smaller on 127 reserved Jamendo MP3s and 8.42% larger on 49 blocSonic FLACs. In a 20-track Pueblo Nuevo pilot, 14 recordings initially cost more with Current. On this post hoc subset, savings moved from −8.45% to +4.87% after one 320 kb/s MP3 pass. In 14,880 timed reads, first-pass ratios of processor time ranged from 0.9976 to 1.0022. Each 95% interval from resampling artists and seeds included one. Separately, DuoRVQ (EC6X) saved 14.46% against Meta’s EnCodec language model on original Jamendo and 12.58% over 238 validation files with identical EnCodec output. Across all 20 pilot recordings, its saving changed from 12.28% to 12.26% after MP3 (−0.021 percentage points, paired 95% interval [−0.051, +0.008]).
 
-**Figure 1. Complete-file savings by collection and codec**
+**Figure 1. Original savings and the initial SpectroStream losses**
 
-![Complete-file savings by collection and codec](output/figures/main.svg)
+![Original savings and the initial SpectroStream losses](output/figures/main.svg)
 
-Tables 4 and 6 provide the estimates and intervals. Each sample is analyzed separately.
+Of the 20 Pueblo Nuevo pilot recordings, 14 cost more with Current than Past. On those same recordings, savings moved from −8.45% to +4.87% after MP3. All 14 then cost less with Current.
 
-Each row uses the same eight seed pairs per codec. Positive values mean smaller files with Current. Whiskers show pointwise 95% intervals resampling acts and seeds. Only Pueblo Nuevo determines the primary decision, with adjusted intervals in Table 4. Original Jamendo is exploratory.
+Top, the original results with 95% intervals over acts and seeds. Positive means smaller files with Current. Only Pueblo Nuevo determines the primary decision (Table 4). Bottom, a post hoc subset of the 20-track pilot. Both percentages use the same 14 tracks. The pilot did not include blocSonic.
 
 ## What is gained by reading in order?
 
-Suppose a music library already stores the indices produced by a neural codec. A better probability model can shrink the files while preserving every index the audio decoder will receive. One source of predictability is the order of indices within a frame. A model that predicts all indices in parallel from earlier frames forgoes this information [[1](https://arxiv.org/abs/2210.13438)]. Using it requires the reader to wait for earlier indices in each frame.
-
-We compare the ordered prefix with a past-only shortcut at equal capacity in the same serial reader (Figure 1). We also test a complete EnCodec storage system against the published implementation. Its total saving cannot identify the contribution of any one component.
+A model that predicts a whole frame from past frames [[1](https://arxiv.org/abs/2210.13438)] forgoes information in indices already read. We measure how much this information saves at fixed capacity (Figure 1). The separate DuoRVQ comparison with Meta measures the combined effect of several changes.
 
 ## 1. What an ordered prefix can tell us
 
@@ -195,7 +193,7 @@ All seeds agreed on direction. Current saved bytes for every act with EnCodec an
 
 EC, SS and MN denote EnCodec, SpectroStream and MOSS Nano. Bytes are means. Artist-only intervals, all eight estimates and leave-one-out ranges are in the supplement.
 
-The predictors trained on Jamendo MP3 saved bytes on all three codecs on reserved MP3s. SpectroStream reversed direction on both labels’ lossless releases. One MP3 pass changed SpectroStream savings from −5.07% to +5.22% on 20 Pueblo Nuevo tracks (Table 14). Among the 14 that initially cost more, savings moved from −8.45% to +4.87% (post hoc).
+The predictors trained on Jamendo MP3 saved bytes on all three codecs on reserved MP3s. SpectroStream reversed direction on both labels’ lossless releases. In the Pueblo Nuevo pilot, the 14 original losses moved from −8.45% to +4.87% after MP3 (Table 14). This post hoc comparison concerns those recordings alone.
 
 ## 6. Which levels account for the difference?
 
@@ -366,25 +364,23 @@ We compared each 180 s original with the same excerpt encoded once with LAME at 
 | DuoRVQ / LM | All 20 | +12.28 | +12.26 | −0.021 | 20 to 20 |
 | DuoRVQ / LM | 4 WAV | +11.64 | +11.66 | +0.014 | 4 to 4 |
 | DuoRVQ / LM | 16 pairs | +12.44 | +12.41 | −0.029 | 16 to 16 |
-| Current / Past | All 20 | −5.07 | +5.22 | +10.28 | 6 to 20 |
-| Current / Past | 4 WAV | −9.32 | +5.97 | +15.30 | 1 to 4 |
-| Current / Past | 16 pairs | −4.01 | +5.03 | +9.04 | 5 to 16 |
+| Current / Past | 14 initial losses | −8.45 | +4.87 | +13.32 | 0 to 14 |
 
-DuoRVQ uses EnCodec. Current and Past use SpectroStream with eight paired seeds. The reference follows the slash. Wins count recordings with smaller files before and after conversion. The four primary WAVs and 16 matched editions partition the same 20 tracks.
+The four WAVs and 16 matched editions partition the 20 EnCodec tracks. The SpectroStream row pools eight paired seeds on the same 14 initial losses in each condition. This post hoc subset is descriptive. Wins count smaller files against the reference after the slash.
 
-### Two comparisons on the same recordings
+### Which recordings changed sign?
 
-With fixed SpectroStream predictors, the advantage of Current increased by 10.28 percentage points. It grew on all 20 recordings and changed from a loss to a saving on 14. DuoRVQ beat the LM on every track in both conditions. Savings moved from 12.28% to 12.26%, a change of −0.021 points (paired 95% interval [−0.051, +0.008] across 18 performer groups). It gained ground on 8 recordings and lost ground on 12. Both totals grew slightly after MP3, by 0.07% for the LM and 0.09% for DuoRVQ.
+On the 14 initial SpectroStream losses, savings moved from −8.45% to +4.87% with fixed weights. All 14 became wins. The subset was defined by the original result. DuoRVQ beat the LM on every track in both conditions. Savings moved from 12.28% to 12.26%, a change of −0.021 points (paired 95% interval [−0.051, +0.008] across 18 performer groups). It gained ground on 8 recordings and lost ground on 12. Both totals grew slightly after MP3, by 0.07% for the LM and 0.09% for DuoRVQ.
 
-The paired interval includes zero. We found no evidence that MP3 widens DuoRVQ’s lead and did not test equivalence. The SpectroStream pilot preceded this follow-up (P2). Both reuse 20 tracks and leave the primary decision intact. We did not transcode blocSonic. The MP3 step changes the audio. Exactness refers to decoding the same neural representation within each input condition.
+The paired interval includes zero. We found no evidence that MP3 widens DuoRVQ’s lead and did not test equivalence. The SpectroStream pilot preceded this follow-up (P2). Both reuse 20 tracks and leave the primary decision intact. The pilot had no blocSonic recordings. The MP3 step changes the audio. Exactness refers to decoding the same neural representation within each input condition.
 
-**Figure 5. Each recording before and after an MP3 round trip**
+**Figure 5. DuoRVQ on all 20 tracks and SpectroStream on its initial losses**
 
-![Each recording before and after an MP3 round trip](output/figures/source.svg)
+![DuoRVQ on all 20 tracks and SpectroStream on its initial losses](output/figures/source.svg)
 
-For DuoRVQ, the largest absolute shift was 0.220 percentage points. For SpectroStream, 14 of the 20 lines cross zero from below.
+For DuoRVQ, the largest absolute shift was 0.220 percentage points. All 14 SpectroStream losses became wins. The panels cover different subsets.
 
-Each line joins the two savings for one recording. Copper marks an initial loss. Both plots use the same vertical scale. Some lines overlap. Table S19 lists all paired values.
+The left panel keeps all 20 tracks. The right panel selects the 14 initial losses after observing the original results. Both panels use the same vertical scale. Some lines overlap. Table S19 lists all paired values.
 
 ## 11. Does DuoRVQ reduce all three costs?
 
@@ -435,7 +431,7 @@ The main sample uses one fixed excerpt per act. Our artist and signal checks may
 
 ### How much can input format explain?
 
-Current beat Past on all 20 MP3 versions in SpectroStream. WAV and FLAC gave identical PCM in our controls. An MP3 pass changed the input to both codecs. It cannot tell us how a release was produced, why the full catalogues differed or whether listeners would hear the change.
+The 14 losses were selected by outcome. Their change cannot be generalized to all of Pueblo Nuevo or blocSonic. WAV and FLAC gave identical PCM in our matched controls. An MP3 pass changed the input to both codecs. It cannot tell us how a release was produced, why the full catalogues differed or whether listeners would hear the change.
 
 In smaller fits, moving from MP3 to WAV training reduced Current bytes by 4.27% on eight lossless test recordings. Past still used fewer bytes (Table S18). The trial used fewer updates and much less music. Neither EnCodec system was retrained.
 
@@ -451,7 +447,7 @@ All 20,544 separate archive reads reproduced the reference containers. The indep
 
 ### Conclusion
 
-Current saved bytes on every panel with EnCodec and MOSS Nano. SpectroStream cost more on the original lossless releases from both labels. On 20 Pueblo Nuevo tracks the MP3 step reversed SpectroStream’s result (−5.07% to +5.22%). DuoRVQ’s advantage over Meta’s LM changed little (12.28% to 12.26%). EC6X saved 10.40% to 13.52% against the released EnCodec LM across the three validation samples. Its advantage combines several changes to the storage system.
+Current saved bytes on every panel with EnCodec and MOSS Nano. SpectroStream cost more on the original lossless releases from both labels. The 14 initial SpectroStream losses in the Pueblo Nuevo pilot became wins after MP3. DuoRVQ’s advantage over Meta’s LM changed little across all 20 tracks (12.28% to 12.26%). EC6X saved 10.40% to 13.52% against the released EnCodec LM across the three validation samples. Its advantage combines several changes to the storage system.
 
 ### Acknowledgments
 

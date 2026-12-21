@@ -6,7 +6,7 @@ This directory preserves the [original Spanish plan](plan.md), scripts and numer
 
 WF1 fitted each of eight paired seeds on 525 Jamendo recordings delivered as MP3 at 320 kb/s. In the original study, SpectroStream Current needed 7.67% more bytes than Past on 62 Pueblo Nuevo lossless releases and 8.42% more on 49 blocSonic FLACs. On 127 reserved Jamendo MP3s it saved 5.10%. The [delivered-source audit](resultados/delivered.csv) matches the input hashes for all three frozen codecs. A file’s delivered representation cannot tell us what happened in production.
 
-We kept all 20 Pueblo Nuevo recordings with a qualifying WAV and lossless control, including recordings on which Current already won. They are a subset of the 62 with 18 known performer groups. No blocSonic material was transcoded. Each 180 s excerpt was encoded with LAME at 320 kb/s and decoded before the neural codec. Both versions use the same gain. We measured complete files, pooling bytes over the same tracks and eight seed pairs before calculating 100 × (1 − Current / Past).
+We kept all 20 Pueblo Nuevo recordings with a qualifying WAV and lossless control, including recordings on which Current already won. They are a subset of the 62 with 18 known performer groups. The pilot did not include blocSonic. Each 180 s excerpt was encoded with LAME at 320 kb/s and decoded before the neural codec. Both versions use the same gain. We measured complete files, pooling bytes over the same tracks and eight seed pairs before calculating 100 × (1 − Current / Past).
 
 | Recordings | Original | After MP3 | Change |
 |---|---:|---:|---:|

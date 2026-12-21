@@ -2,7 +2,7 @@
 
 **An exact entropy recoder for EnCodec 48 kHz stereo.** DuoRVQ is the project name for the two-predictor profile **EC6X** in *When does within-frame context save bits in neural audio recoding?* The reference is Meta’s released EnCodec 0.1.1 language model with entropy coding enabled. Both systems deliver the same EnCodec indices, scales and reconstructed float32 samples. The base codec is lossy relative to the source recording.
 
-[Paired MP3 test](pareto/mp3/REPORT.md) · [Playback results](pareto/results/REPORT.md) · [Paper · §§ 9–11](publicacion/paper.md) · [PDF](publicacion/output/pdf/within-frame.pdf) · [Supplement · S11–S14](publicacion/supplement.md) · [Reproduction guide](REPRODUCE.md) · [Terms and credits](publicacion/data-rights.md)
+[Paired MP3 test](pareto/mp3/REPORT.md) · [Playback results](pareto/results/REPORT.md) · [Paper · §§ 9–11](publicacion/paper.md) · [PDF](publicacion/output/pdf/within-frame.pdf) · [Supplement · S11–S15](publicacion/supplement.md) · [Reproduction guide](REPRODUCE.md) · [Terms and credits](publicacion/data-rights.md)
 
 ## Explore the comparison
 
@@ -34,20 +34,20 @@ All excerpts last 180 seconds. On Apple M5 Max, mean validation decoding time th
 
 ## Same music before and after MP3
 
-**Exploratory, 20 of the 62 Pueblo Nuevo recordings.** The excerpts are reused. They do not add to the 238 validation tracks. The WF1 predictors were fitted on Jamendo MP3 at 320 kb/s. We passed the same WAV audio once through MP3 at that rate, then rebuilt the codec streams.
+**Exploratory, 20 of the 62 Pueblo Nuevo recordings.** The excerpts are reused. They do not add to the 238 validation tracks. The WF1 predictors were fitted on Jamendo MP3 at 320 kb/s. The DuoRVQ comparison includes all 20. The SpectroStream highlight is limited to the 14 that initially lost.
 
 | Complete-file saving | Original | After MP3 | Change |
 |---|---:|---:|---:|
-| DuoRVQ vs released EnCodec LM | +12.28% | +12.26% | -0.021 pp |
-| SpectroStream, Current vs Past | -5.07% | +5.22% | +10.28 pp |
+| DuoRVQ vs released EnCodec LM (20) | +12.28% | +12.26% | -0.021 pp |
+| SpectroStream, initial losses (14) | -8.45% | +4.87% | +13.32 pp |
 
 DuoRVQ produced smaller files on **20/20 originals and 20/20 MP3 versions**. Its advantage grew on 8 tracks and fell on 12. The paired 95% interval for its change was **[-0.051, +0.008] pp** across 18 performer groups. Mean CPU time through synthesis was **51.21% lower** on originals and **50.74% lower** after MP3 than with the released LM, averaging two passes. The installed files were unchanged.
 
 In **SpectroStream**, all 14 tracks on which Current initially lost to Past changed sign. Their pooled saving went from **-8.45% to +4.87%**. This [subgroup](08_formatos/resultados/by_initial_sign.csv) was defined after seeing the results. Each row in the table has its own reference.
 
-MP3 changes the signal. Exact reconstruction holds within each input condition. The delivered versions of Pueblo Nuevo and blocSonic were lossless. We did not transcode blocSonic.
+MP3 changes the signal. Exact reconstruction holds within each input condition. The pilot did not include blocSonic. Its results cannot be extended to the full catalogues.
 
-![One line per excerpt before and after MP3. The left panel compares DuoRVQ with Meta. The right panel shows Current and Past in SpectroStream.](publicacion/output/figures/source.svg)
+![One line per excerpt before and after MP3. The left panel compares DuoRVQ with Meta. The right panel shows only the 14 initial SpectroStream losses.](publicacion/output/figures/source.svg)
 
 Each line follows one recording. Copper marks a loss on the original. Both vertical axes show percent saved.
 

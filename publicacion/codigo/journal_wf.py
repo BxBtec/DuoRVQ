@@ -49,21 +49,82 @@ WIDE=['primary','variation','replications','cpu','ec6x','paired','paired_cost','
 # A full-width float is first eligible on the page AFTER its declaration.
 # Queue the result tables early to keep them close to the relevant paragraphs.
 EARLY={'### Verification and cost':('primary','variation'),
+       '### Frozen SpectroStream predictors':('pilot','mini','paired_tracks'),
        '### Primary external test':('replications','mechanisms','swaps'),
        '### Replications and the original comparison':('cpu','installed','sensitivity','prior','ec6x')}
 
+
+# Reading copies use Tables 1–16 and S1–S21. The journal article includes
+# S12–S14 as appendices, so its tables run I–XXI, then XXII–XXXVII in the supplement.
+APPENDIX_KEYS=('pilot','mini','paired_tracks','paired_bounds','paired_times')
+MAIN_COUNT=16
+SUPP_COUNT=16
+MAIN_END=MAIN_COUNT+len(APPENDIX_KEYS)
+
+def roman(n):
+    if not 1<=n<40:raise ValueError(('Table number',n))
+    tens,units=divmod(n,10)
+    return 'X'*tens+('','I','II','III','IV','V','VI','VII','VIII','IX')[units]
+
+def check_labels(root,stem,labels,offset):
+    aux=(root/(stem+'.aux')).read_text()
+    actual=re.findall(r'\\newlabel\{tab:([a-z0-9_]+)\}\{\{([XIV]+)\}',aux)
+    expected=[(k,roman(i+offset)) for i,k in enumerate(labels,1)]
+    if actual!=expected:
+        raise ValueError(('Check table numbers or float order',stem,actual,expected))
+
+
+def partition(details):
+    values=details.content()
+    text=(TEXT/Appendix.source_file).read_text()
+    if set(re.findall(r'\{\{(\w+)\}\}',text))!=set(values):
+        raise ValueError('Supplement fields')
+    text=re.sub(r'\{\{(\w+)\}\}',lambda m:values[m[1]],text)
+    before,block=text.split('@page Source format\n\n')
+    extra,after=block.split('@page Reproduction\n\n')
+    # Keep cost accounting and the commands for the paired test beside its results.
+    opening,portable=after.split('### Portable checks\n\n')
+    title,inventory=opening.split('### EnCodec predictor inventory\n\n')
+    checks,mp3,other=portable.split('\n\n',2)
+    if not mp3.startswith('**make mp3-audit**'):
+        raise ValueError('Paired verification block')
+    extra+='### Predictor inventory and verification\n\n'+inventory+mp3+'\n\n'
+    after=title+'### Portable checks\n\n'+checks+'\n\n'+other
+    keys=re.findall(r'^@table (\w+)$',extra,re.M)
+    if (keys!=list(APPENDIX_KEYS) or list(details.tables)[SUPP_COUNT:]!=keys or
+            re.findall(r'^## (S\d+)\.',extra,re.M)!=['S12','S13','S14']):
+        raise ValueError('Journal appendix order')
+    rest=(before+after).replace('Section S14 gives','Appendix C of the main paper gives')
+    rest=rest.replace('S15. Reproducing','S12. Reproducing').replace('check in S15','check in S12')
+    # Resolve ranges without changing codec names or section numbers.
+    def pair(m):
+        return 'Tables '+roman(MAIN_END+int(m[1]))+m[2]+roman(MAIN_END+int(m[3]))
+    rest=re.sub(r'\bTables S(\d+)(–| and )S(\d+)\b',pair,rest)
+    return extra,rest
+
+def main_refs(source,keys):
+    """Use internal TeX links in the article, Roman numbers for the companion PDF."""
+    names={**{str(i):k for i,k in enumerate(keys,1)},
+           **{'S'+str(i):k for i,k in enumerate(APPENDIX_KEYS,SUPP_COUNT+1)}}
+    def target(m):
+        token=m[1]
+        if token.startswith('S') and 1<=int(token[1:])<=SUPP_COUNT:
+            return 'Supplementary Table~'+roman(MAIN_END+int(token[1:]))
+        return r'Table~\ref{tab:'+names[token]+'}'
+    return re.sub(r'\bTable (S?\d+)\b',target,source)
+
 class Journal(Paper):
-    wide=WIDE
+    wide=(*WIDE,'paired_tracks')
     dims=r'\fontsize{8.35}{10.1}\selectfont'
     colsep='2.6'
     stretch='1.10'
     def table(self,key):
-        t=self.s.tables[key]
+        t=(self.appendix_tables if key in APPENDIX_KEYS else self.s.tables)[key]
         self.tables.append(key)
         wide=key in self.wide
         env='table*' if wide else 'table'
         heads=t.head if wide else H_SMALL.get(key,t.head)
-        note=NOTES.get(key,t.note)
+        note=NOTES.get(key,t.note).replace('Table 1 of the paper','Table I of the paper')
         sep={'savings':'1.05','influence':'1.4','pilot':'1.2','mini':'1.35','paired_bounds':'1.5','ec6x_detail':'1.2','sensitivity':'1.5'}.get(key,'4.0' if wide else self.colsep)
         widths='l'*t.left+'r'*(len(heads)-t.left)
         self.tex.extend([r'\begin{'+env+'}[!'+('t' if wide else 'tb')+']',
@@ -95,12 +156,12 @@ class Journal(Paper):
             for branch in ('Past','Current'):
                 self.tex.extend([route(self.s,branch).graph,r'\par'])
         else:self.tex.append(img.graph)
-        note=esc(img.note).replace('Table 4',r'Table~\ref{tab:primary}')
+        note=main_refs(esc(img.note),self.s.tables)
         self.tex.extend([r'\caption{'+esc(img.title)+'. '+note+r'}\label{fig:'+key+'}',
                          r'\end{'+env+'}'])
     def references(self):
         assert set(self.cited)==set(self.refs)
-        self.tex.append(r'\IEEEtriggeratref{10}\begin{thebibliography}{99}')
+        self.tex.append(r'\IEEEtriggeratref{6}\begin{thebibliography}{99}')
         for i,key in enumerate(self.cited,1):
             record=self.refs[key]
             who,title,venue,url=ref_parts(record)
@@ -110,9 +171,13 @@ class Journal(Paper):
             self.tex.append(r'\bibitem{'+key+r'}\hypertarget{ref'+str(i)+'}{}'+esc(who)+' '+
                     label+r'. \emph{'+esc(venue)+'}'+doi)
         self.tex.append(r'\end{thebibliography}')
-    def generate(self):
+    def generate(self,extra,appendix_tables):
+        self.appendix_tables=appendix_tables
+        if len(self.s.tables)!=MAIN_COUNT:
+            raise ValueError('Main table count')
         values=self.s.content()
         article=re.sub(r'\{\{(\w+)\}\}',lambda m:values[m[1]],(TEXT/'paper.in.md').read_text())
+        article=article.replace('### Acknowledgments','@appendices\n\n'+extra+'### Acknowledgments')
         self.tex=[(TEXT/'journal.tex').read_text()]
         if self.s.proof:self.tex.append(r'\renewcommand{\wfstatus}{Layout proof with results withheld}')
         abstract=False
@@ -128,12 +193,12 @@ class Journal(Paper):
             elif b.startswith('# '):self.tex.append(r'\title{'+esc(b[2:])+'}')
             elif b=='## Abstract':abstract=True
             elif b=='## References':continue
+            elif b=='@appendices':self.tex.append(r'\appendices')
             elif b.startswith('## '):
-                title=re.sub(r'^\d+\. ','',b[3:])
+                title=re.sub(r'^S?\d+\. ','',b[3:])
                 self.tex.append(r'\section{'+esc(title)+'}')
             elif b.startswith('### '):
                 cmd=r'\section*' if b.endswith('Acknowledgments') else r'\subsection'
-                if b=='### Acknowledgments':self.tex.append(r'\newpage')
                 if b=='### Conclusion':cmd=r'\section'
                 self.tex.append(cmd+'{'+esc(b[4:])+'}')
             elif b.startswith('$$'):
@@ -148,33 +213,28 @@ class Journal(Paper):
             elif b=='@references':self.references()
             else:
                 tex,_=self.inline(b)
-                for i,label in enumerate(self.s.tables,1):
-                    tex=re.sub(r'Table '+str(i)+r'\b',lambda _:r'Table~\ref{tab:'+label+'}',tex)
+                tex=main_refs(tex,self.s.tables)
                 if abstract:
                     self.tex.extend([r'\begin{abstract}'+tex+r'\end{abstract}',
                    r'\begin{IEEEkeywords}Arithmetic coding, audio compression, entropy modeling, residual vector quantization.\end{IEEEkeywords}'])
                     abstract=False
                 else:self.tex.append(tex+r'\par')
-        if self.tables!=list(self.s.tables) or self.figures!=Paper.expected_figures:
+        if self.tables!=[*self.s.tables,*APPENDIX_KEYS] or self.figures!=Paper.expected_figures:
             raise ValueError(('Figure or table sequence',self.tables,self.figures))
         self.tex.append(r'\end{document}')
         return '', '\n'.join(self.tex)+'\n'
 
 class JournalDetails(Journal):
-    """Two-column supplement, same sources and tables as the reading copy."""
-    wide=('levels','times','repeats','paired_tracks')
+    """Methods and observations remaining after moving the MP3 sections to the article."""
+    wide=('levels','times','repeats')
     dims=r'\fontsize{8.2}{9.2}\selectfont'
     colsep='1.8'
     stretch='1.06'
-    def generate(self):
-        values=self.s.content()
-        text=(TEXT/Appendix.source_file).read_text()
-        assert set(re.findall(r'\{\{(\w+)\}\}',text))==set(values)
-        text=re.sub(r'\{\{(\w+)\}\}',lambda m:values[m[1]],text)
+    def generate(self,text,equations):
         template=(TEXT/'journal.tex').read_text()
         template=template.replace('pdftitle={'+Paper.subject,'pdftitle={'+Appendix.subject)
-        self.tex=[template,r'\renewcommand{\thetable}{S\arabic{table}}',
-                  r'\renewcommand{\theequation}{S\arabic{equation}}',
+        self.tex=[template,r'\setcounter{table}{'+str(MAIN_END)+'}',
+                  r'\setcounter{equation}{'+str(equations)+'}',
                   r'\setlength{\floatsep}{8pt plus 1pt minus 1pt}',
                   r'\setlength{\textfloatsep}{10pt plus 1pt minus 1pt}',
                   r'\setlength{\dbltextfloatsep}{11pt plus 1pt minus 1pt}']
@@ -197,7 +257,7 @@ class JournalDetails(Journal):
                 if key=='seeds2':self.table('levels')
             elif b.startswith('@'):raise ValueError(b)
             else:self.tex.append(self.inline(b)[0]+r'\par')
-        if self.tables!=list(self.s.tables):raise ValueError('Supplementary table sequence')
+        if self.tables!=list(self.s.tables)[:SUPP_COUNT]:raise ValueError('Supplementary table sequence')
         self.tex.append(r'\end{document}')
         return '', '\n'.join(self.tex)+'\n'
 
@@ -209,11 +269,20 @@ def main():
     parser.add_argument('--check',action='store_true')
     a=parser.parse_args()
     if a.proof and (a.record or a.check):raise ValueError('Layout proof')
-    for stem,layout,study,limits in [('two-column',Journal,Study,range(4,14)),
-                  ('two-column-supplement',JournalDetails,Details,range(5,9))]:
+    details=Details(proof=a.proof)
+    extra,rest=partition(details)
+    main_layout=Journal(Study(proof=a.proof))
+    article=main_layout.generate(extra,details.tables)
+    supp_layout=JournalDetails(details)
+    companion=supp_layout.generate(rest,article[1].count(r'\begin{equation}'))
+    for stem,content,limits,layout,offset in [
+            ('two-column',article,range(4,14),main_layout,0),
+            ('two-column-supplement',companion,range(4,7),supp_layout,MAIN_END)]:
         root=a.dest/('journal-proof' if a.proof else 'journal')
-        content=layout(study(proof=a.proof)).generate()
+        if re.search(r'Tables? S\d+|\{\{\w+\}\}',content[1]):
+            raise ValueError('Stale table reference or field')
         pdf=build(root,content,not a.proof,pages_expected=limits,stem=stem)
+        check_labels(root,stem,layout.tables,offset)
         dest=F/'output/pdf'/(stem+'.pdf')
         if a.record:
             dest.parent.mkdir(parents=True,exist_ok=True)

@@ -66,17 +66,14 @@ def table(proof):
     panels=[]
     if not proof:
         d=data()
-        for method in ('DuoRVQ / LM','Current / Past'):
-            for k,panel,name in PANELS:
-                if method.startswith('Duo'):
-                    q=d['estimates']['subsets'][k]
-                    a,b=q['original_pct'],q['mp3_pct']
-                    u,w=q['original_wins'],q['mp3_wins']
-                else:
-                    r,s=pilot(d,panel,'wav'),pilot(d,panel,'mp3')
-                    a,b=r['saving_pct'],s['saving_pct']
-                    u,w=r['wins'],s['wins']
-                paired.append([method,name,signed(a),signed(b),signed(b-a,3 if method.startswith('Duo') else 2),f'{u} to {w}'])
+        for k,_,name in PANELS:
+            q=d['estimates']['subsets'][k]
+            paired.append(['DuoRVQ / LM',name,signed(q['original_pct']),signed(q['mp3_pct']),
+                           signed(q['shift_pp'],3),f"{q['original_wins']} to {q['mp3_wins']}"])
+        loss=d['by_initial_sign']['loss']
+        paired.append(['Current / Past',f"{loss['n']} initial losses",signed(loss['original_pct']),
+                       signed(loss['mp3_pct']),signed(loss['shift_pp']),
+                       f"{loss['original_wins']} to {loss['mp3_wins']}"])
         for k in ('historical','replica','external','transfer'):
             r=d['p1_panels'][k]
             cpu=r['cpu']
@@ -100,8 +97,8 @@ def table(proof):
     return dict(
       paired=Table('Savings on the same excerpts before and after MP3',
         ['Comparison','Subset','Original (%)','MP3 (%)','Change (pp)','Wins'],
-        paired or [[EMPTY]*6 for _ in range(6)],
-        'DuoRVQ uses EnCodec. Current and Past use SpectroStream with eight paired seeds. The reference follows the slash. Wins count recordings with smaller files before and after conversion. The four primary WAVs and 16 matched editions partition the same 20 tracks.',
+        paired or [[EMPTY]*6 for _ in range(4)],
+        'The four WAVs and 16 matched editions partition the 20 EnCodec tracks. The SpectroStream row pools eight paired seeds on the same 14 initial losses in each condition. This post hoc subset is descriptive. Wins count smaller files against the reference after the slash.',
         left=2,breaks=(3,),size=9.2),
       paired_cost=Table('DuoRVQ and the released EnCodec LM through waveform synthesis',
         ['Input','n','LM (B)','DuoRVQ (B)','LM (s)','DuoRVQ (s)','CPU saved (%)'],
@@ -246,15 +243,14 @@ def text(proof,extra=False):
                 f"{fmt(100*(1-both('ec6x')/both('lm')))}%. The LM transformer and four active levels use "
                 f"{fmt(models['lm_four_fp32_bytes'],0)} bytes of FP32 tensors, less than DuoRVQ. "
                 "We did not install or time a trimmed LM."),
-      format_abstract=(f"After a 320 kb/s MP3 round trip on 20 Pueblo Nuevo recordings, "
-                       f"SpectroStream savings moved from {move} at fixed weights."),
-      duo_abstract=(f"On the same 20 paired excerpts, its saving changed from {duo} after MP3 "
+      format_abstract=(f"In a 20-track Pueblo Nuevo pilot, {loss['n']} recordings initially cost more with Current. "
+                       f"On this post hoc subset, savings moved from {signs(loss)} after one 320 kb/s MP3 pass."),
+      duo_abstract=(f"Across all 20 pilot recordings, its saving changed from {duo} after MP3 "
                     f"({shift} percentage points, paired 95% interval {interval})."),
-      format_near=(f"One MP3 pass changed SpectroStream savings from {move} on 20 Pueblo Nuevo tracks (Table 14). "
-                   f"Among the {loss['n']} that initially cost more, savings moved from {signs(loss)} (post hoc)."),
-      format_result=(f"With fixed SpectroStream predictors, the advantage of Current increased by "
-                     f"{fmt(b['saving_pct']-a['saving_pct'])} percentage points. It grew on all {ss['improved']} recordings "
-                     f"and changed from a loss to a saving on {ss['flips']}."),
+      format_near=(f"In the Pueblo Nuevo pilot, the {loss['n']} original losses moved from {signs(loss)} "
+                   "after MP3 (Table 14). This post hoc comparison concerns those recordings alone."),
+      format_result=(f"On the {loss['n']} initial SpectroStream losses, savings moved from {signs(loss)} "
+                     f"with fixed weights. All {loss['mp3_wins']} became wins. The subset was defined by the original result."),
       system_result=(f"DuoRVQ beat the LM on every track in both conditions. Savings moved from {duo}, a change of {shift} points "
                      f"(paired 95% interval {interval} across 18 performer groups). "
                      f"It gained ground on {q['up']} recordings and lost ground on {q['down']}."),
@@ -265,5 +261,5 @@ def text(proof,extra=False):
                    f"{fmt(100*(1-models['ec6x_bytes']/models['lm_bytes']))}% fewer bytes than the released 16-level LM."),
       training_short=(f"In smaller fits, moving from MP3 to WAV training reduced Current bytes by {fmt(diff)}% on eight "
                       f"lossless test recordings. Past still used fewer bytes (Table S18)."),
-      format_conclusion=(f"On 20 Pueblo Nuevo tracks the MP3 step reversed SpectroStream’s result ({move}). "
-                         f"DuoRVQ’s advantage over Meta’s LM changed little ({duo})."))
+      format_conclusion=(f"The {loss['n']} initial SpectroStream losses in the Pueblo Nuevo pilot became wins after MP3. "
+                         f"DuoRVQ’s advantage over Meta’s LM changed little across all 20 tracks ({duo})."))

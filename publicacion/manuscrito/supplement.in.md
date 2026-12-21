@@ -20,7 +20,7 @@ At {{stamp}} we sealed the comparisons, final models, inputs, code and reader bi
 
 ### Reading the evidence
 
-Tables S2–S4 cover data, recipes and checks. Tables S5–S15 give coverage and outcomes. EC, SS and MN denote EnCodec, SpectroStream and MOSS Nano. Positive savings favor Current. Positive switch penalties mean larger files after replacement. Ratios above one mean longer reads with Current.
+Tables S2–S4 cover data, recipes and checks. Tables S5–S16 give coverage and outcomes. EC, SS and MN denote EnCodec, SpectroStream and MOSS Nano. Positive savings favor Current. Positive switch penalties mean larger files after replacement. Ratios above one mean longer reads with Current.
 
 @page Music and source integrity
 
@@ -42,7 +42,7 @@ For each label we verified ZIP metadata and the member's CRC, then hashed the se
 
 ### Duplicate detection
 
-Each query used 11 log-energy bands against a one-second reference hop. The best external candidate was realigned at 250 ms resolution. We required spectral correlation above 0.80 with overlap of at least 20 seconds. Pueblo Nuevo was checked against 749 earlier recordings, the 127 new Jamendo controls and itself. blocSonic also included Pueblo Nuevo as a reference. The search can miss edits, short quotations or nonleading candidates. The descriptive sample-level check in S12 did not change membership.
+Each query used 11 log-energy bands against a one-second reference hop. The best external candidate was realigned at 250 ms resolution. We required spectral correlation above 0.80 with overlap of at least 20 seconds. Pueblo Nuevo was checked against 749 earlier recordings, the 127 new Jamendo controls and itself. blocSonic also included Pueblo Nuevo as a reference. The search can miss edits, short quotations or nonleading candidates. The sample-level check in S15 did not change membership.
 
 @page Fitting
 

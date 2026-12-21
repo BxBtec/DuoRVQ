@@ -92,7 +92,7 @@ Both inputs reproduce the exact PCM digests from the pilot. We checked zero samp
 
 ## Context for the SpectroStream reversal
 
-The [input audit](../../08_formatos/resultados/delivered.csv) covers 923 source files. The 525 fitting, 32 development, 128 original Jamendo and 127 reserved Jamendo inputs arrived as 320 kb/s MP3. Pueblo Nuevo supplied 58 FLAC and four WAV files. blocSonic supplied 49 FLAC files. Earlier processing is unknown. No paired MP3 trial was run on blocSonic.
+The [input audit](../../08_formatos/resultados/delivered.csv) covers 923 source files. The 525 fitting, 32 development, 128 original Jamendo and 127 reserved Jamendo inputs arrived as 320 kb/s MP3. Pueblo Nuevo supplied 58 FLAC and four WAV files. blocSonic supplied 49 FLAC files. Earlier processing is unknown. The 20-track pilot did not include blocSonic.
 
 | SpectroStream, Current vs Past | Original | After MP3 | Change |
 |---|---:|---:|---:|

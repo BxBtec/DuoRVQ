@@ -345,3 +345,9 @@ details{break-inside:avoid}summary{font-size:16px;padding:9px 0}details p{font-s
 #mp-charts h3{text-align:left}
 }
 @media print{.mp-pair-chart{break-inside:avoid}#mp-charts h3{font-size:13px}#mp-caption{font-size:11px}}
+#mp-csv{white-space:nowrap}
+@media(max-width:390px){
+ #mp-csv{font-size:11px;gap:4px}
+ #mp-csv svg{width:13px}
+ #mp-set{padding-right:18px;font-size:12px}
+}

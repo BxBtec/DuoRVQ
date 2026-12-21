@@ -14,20 +14,18 @@ def short(d):
     cpu={q['version']:q['saving_pct'] for q in d['timing']
          if (q['subset'],q['clock'],q['passes'])==('all','cpu','average')}
     x=d['estimates']['subsets']['all']
-    s=d['ss']['summary']
     band=d['estimates']['intervals']['group']['shift_pp']
-    a,b=[s['WF1/pueblo20/'+v]['saving_pct'] for v in ('wav','mp3')]
     return '\n'.join([
         '## Same music before and after MP3',
         '',
         '**Exploratory, 20 of the 62 Pueblo Nuevo recordings.** The excerpts are reused. '
         'They do not add to the 238 validation tracks. The WF1 predictors were fitted on Jamendo MP3 at 320 kb/s. '
-        'We passed the same WAV audio once through MP3 at that rate, then rebuilt the codec streams.',
+        'The DuoRVQ comparison includes all 20. The SpectroStream highlight is limited to the 14 that initially lost.',
         '',
         '| Complete-file saving | Original | After MP3 | Change |',
         '|---|---:|---:|---:|',
-        f"| DuoRVQ vs released EnCodec LM | {x['original_pct']:+.2f}% | {x['mp3_pct']:+.2f}% | {x['shift_pp']:+.3f} pp |",
-        f'| SpectroStream, Current vs Past | {a:+.2f}% | {b:+.2f}% | {b-a:+.2f} pp |',
+        f"| DuoRVQ vs released EnCodec LM (20) | {x['original_pct']:+.2f}% | {x['mp3_pct']:+.2f}% | {x['shift_pp']:+.3f} pp |",
+        f"| SpectroStream, initial losses ({loss['n']}) | {loss['original_pct']:+.2f}% | {loss['mp3_pct']:+.2f}% | {loss['shift_pp']:+.2f} pp |",
         '',
         f"DuoRVQ produced smaller files on **{x['original_wins']}/20 originals and {x['mp3_wins']}/20 MP3 versions**. "
         f"Its advantage grew on {x['up']} tracks and fell on {x['down']}. The paired 95% interval for its change "
@@ -41,10 +39,10 @@ def short(d):
         "Each row in the table has its own reference.",
         '',
         'MP3 changes the signal. Exact reconstruction holds within each input condition. '
-        'The delivered versions of Pueblo Nuevo and blocSonic were lossless. We did not transcode blocSonic.',
+        'The pilot did not include blocSonic. Its results cannot be extended to the full catalogues.',
         '',
         '![One line per excerpt before and after MP3. The left panel compares DuoRVQ with Meta. '
-        'The right panel shows Current and Past in SpectroStream.](publicacion/output/figures/source.svg)',
+        'The right panel shows only the 14 initial SpectroStream losses.](publicacion/output/figures/source.svg)',
         '',
         'Each line follows one recording. Copper marks a loss on the original. Both vertical axes show percent saved.',
         '',
@@ -196,7 +194,7 @@ def markdown(d):
         'The [input audit](../../08_formatos/resultados/delivered.csv) covers 923 source files. '
         'The 525 fitting, 32 development, 128 original Jamendo and 127 reserved Jamendo inputs arrived as '
         '320 kb/s MP3. Pueblo Nuevo supplied 58 FLAC and four WAV files. blocSonic supplied 49 FLAC files. '
-        'Earlier processing is unknown. No paired MP3 trial was run on blocSonic.',
+        'Earlier processing is unknown. The 20-track pilot did not include blocSonic.',
         '',
         '| SpectroStream, Current vs Past | Original | After MP3 | Change |',
         '|---|---:|---:|---:|']

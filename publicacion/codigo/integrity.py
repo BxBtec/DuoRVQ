@@ -1,43 +1,34 @@
-"""Audit a review tree or compare regenerated tables. Standard library only."""
+"""Audit the packaged files and the local links of the documents. Standard library only."""
 from common_wf import *
-import argparse,math,re
+import argparse,re
 from urllib.parse import urlsplit,unquote
 
 def check_documents(manifest):
-    # Check only new study documents. Historical plans intentionally retain
-    # references to old local artifacts outside the current package.
-    files=[ROOT/'README.md', ROOT/'REPRODUCE.md', ROOT/'NOTICE.md',F/'paper.md',F/'supplement.md',F/'EC6X.md',F/'data-rights.md']
-    files+=list(PROTO.glob('*.md'))+[ROOT/'pareto/results/REPORT.md',ROOT/'pareto/protocol.md',
-        ROOT/'pareto/mp3/protocol.md',ROOT/'pareto/mp3/REPORT.md',ROOT/'08_formatos/README.md']
+    # Sealed plans keep references to old local files, so only current documents are checked.
+    files=[ROOT/p for p in sorted(manifest) if p.endswith('.md') and not p.startswith('06_pareto/')
+           and not p.startswith('publicacion/protocolo/') and p not in
+           ('08_formatos/plan.md','pareto/protocol.md','pareto/mp3/protocol.md')]
     n=0
     for p in files:
-        body=p.read_text(encoding='utf-8')
-        for match in re.finditer(r'\]\(([^\s()]+)\)',body):
+        for match in re.finditer(r'(?:\]\(|src=")([^\s()"]+)[)"]',p.read_text(encoding='utf-8')):
             url=urlsplit(match[1])
-            if url.scheme in ('https','http'):continue
-            relative=unquote(url.path)
-            if not relative:continue
-            link=(p.parent/relative).resolve()
-            assertf(not Path(relative).is_absolute() and link.is_relative_to(ROOT),(p,relative))
+            if url.scheme in ('https','http') or not url.path:continue
+            link=(p.parent/unquote(url.path)).resolve()
+            assertf(link.is_relative_to(ROOT),(p,match[1]))
             key=link.relative_to(ROOT).as_posix()
-            assertf(key=='SHA256SUMS' or key in manifest or (link.is_dir() and any(q.startswith(key+'/') for q in manifest)),
-                ('Unpackaged link',p,relative))
+            assertf(key=='SHA256SUMS' or key in manifest or
+                    (link.is_dir() and any(q.startswith(key+'/') for q in manifest)),('Missing link',p,match[1]))
             n+=1
-        if p.name in ('paper.md','supplement.md'):
-            assertf(all(s not in body for s in ('Awaiting locked','∅','〈','{{','Layout proof')),
-                  ('Incomplete manuscript',p))
-            cols=None
-            tables=0
-            for line in body.splitlines():
-                if not line.startswith('|'):
-                    cols=None
-                    continue
-                if cols is None:
-                    tables+=1
-                    cols=line.count('|')
-                assertf(cols==line.count('|') and line.endswith('|'),('Malformed table',p,tables))
-            assertf(tables==(16 if p.name=='paper.md' else 21),('Table coverage',p,tables))
-    print('Verified',n,'local references and 37 Markdown tables')
+    print('Verified',n,'local links in',len(files),'documents')
+
+def record():
+    """Rewrite the manifest from the files under version control."""
+    import subprocess
+    names=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT,text=True).split('\0')
+    names=sorted(n for n in names if n and n!='SHA256SUMS')
+    (ROOT/'SHA256SUMS').write_text(''.join(f'{sha(ROOT/n)}  {n}\n' for n in names))
+    print('Recorded',len(names),'files')
+
 def verify():
     lines=(ROOT/'SHA256SUMS').read_text().splitlines()
     seen=set()
@@ -48,28 +39,8 @@ def verify():
         seen.add(p)
     print('Verified',len(seen),'packaged files')
     if 'README.md' in seen:check_documents(seen)
-def compare():
-    target=RESULT/'tables'
-    got=X/'recomputed'
-    assertf({p.name for p in target.glob('*.csv')}=={p.name for p in got.glob('*.csv')},'Set of tables')
-    assertf(read(target/'decision.json')==read(got/'decision.json'),'Decision')
-    same=0
-    cells=0
-    for p in sorted(target.glob('*.csv')):
-        r=got/p.name
-        a,b=readcsv(p),readcsv(r)
-        if sha(p)==sha(r):same+=1
-        assertf(len(a)==len(b),p.name)
-        for i,(left,right) in enumerate(zip(a,b)):
-            assertf(left.keys()==right.keys(),p)
-            for j,v in left.items():
-                cells+=1
-                if v==right[j]:continue
-                assertf(math.isclose(float(v),float(right[j]),abs_tol=1e-8,rel_tol=1e-10),
-                        (p.name,i,j,v,right[j]))
-    print('Verified decision and',cells,'table cells. Byte-identical tables',same,'of',len(list(target.glob('*.csv'))))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('phase',choices=('verify','tables'))
+    p.add_argument('phase',choices=('verify','record'))
     args=p.parse_args()
-    verify() if args.phase=='verify' else compare()
+    dict(verify=verify,record=record)[args.phase]()

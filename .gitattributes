@@ -3,7 +3,6 @@
 *.pdf binary
 *.py linguist-language=Python
 publicacion/resultados/** linguist-generated
-publicacion/output/** linguist-generated
 pareto/results/** linguist-generated
 index.html linguist-generated
 pareto/mp3/*.csv linguist-generated

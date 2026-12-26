@@ -1,7 +1,6 @@
-"""Derive the P2 report and the Markdown summary from the same event tables."""
+"""Derive the P2 report and the README summary from the same event tables."""
 GROUPS={'all':'All 20','wav4':'Primary WAV','matched16':'FLAC with matching WAV'}
 TITLES={'original':'Original','mp3':'After MP3'}
-PILOT={'all':'pueblo20','wav4':'originales4','matched16':'pares16','one':'grupos18'}
 
 
 def bounds(pair,digits=3):
@@ -9,46 +8,12 @@ def bounds(pair,digits=3):
 
 
 def short(d):
-    from mp3_groups import breakdown
-    loss=breakdown(d['ss'])['loss']
-    cpu={q['version']:q['saving_pct'] for q in d['timing']
-         if (q['subset'],q['clock'],q['passes'])==('all','cpu','average')}
     x=d['estimates']['subsets']['all']
     band=d['estimates']['intervals']['group']['shift_pp']
-    return '\n'.join([
-        '## Same music before and after MP3',
-        '',
-        '**Exploratory, 20 of the 62 Pueblo Nuevo recordings.** The excerpts are reused. '
-        'They do not add to the 238 validation tracks. The WF1 predictors were fitted on Jamendo MP3 at 320 kb/s. '
-        'The DuoRVQ comparison includes all 20. The SpectroStream highlight is limited to the 14 that initially lost.',
-        '',
-        '| Complete-file saving | Original | After MP3 | Change |',
-        '|---|---:|---:|---:|',
-        f"| DuoRVQ vs released EnCodec LM (20) | {x['original_pct']:+.2f}% | {x['mp3_pct']:+.2f}% | {x['shift_pp']:+.3f} pp |",
-        f"| SpectroStream, initial losses ({loss['n']}) | {loss['original_pct']:+.2f}% | {loss['mp3_pct']:+.2f}% | {loss['shift_pp']:+.2f} pp |",
-        '',
-        f"DuoRVQ produced smaller files on **{x['original_wins']}/20 originals and {x['mp3_wins']}/20 MP3 versions**. "
-        f"Its advantage grew on {x['up']} tracks and fell on {x['down']}. The paired 95% interval for its change "
-        f"was **{bounds(band)} pp** across 18 performer groups. Mean CPU time through synthesis was "
-        f"**{cpu['original']:.2f}% lower** on originals and **{cpu['mp3']:.2f}% lower** after MP3 "
-        f"than with the released LM, averaging two passes. The installed files were unchanged.",
-        '',
-        f"In **SpectroStream**, all {loss['n']} tracks on which Current initially lost to Past changed sign. "
-        f"Their pooled saving went from **{loss['original_pct']:+.2f}% to {loss['mp3_pct']:+.2f}%**. "
-        "This [subgroup](08_formatos/resultados/by_initial_sign.csv) was defined after seeing the results. "
-        "Each row in the table has its own reference.",
-        '',
-        'MP3 changes the signal. Exact reconstruction holds within each input condition. '
-        'The pilot did not include blocSonic. Its results cannot be extended to the full catalogues.',
-        '',
-        '![One line per excerpt before and after MP3. The left panel compares DuoRVQ with Meta. '
-        'The right panel shows only the 14 initial SpectroStream losses.](publicacion/output/figures/source.svg)',
-        '',
-        'Each line follows one recording. Copper marks a loss on the original. Both vertical axes show percent saved.',
-        '',
-        '[Results and timings](pareto/mp3/REPORT.md) · [Plan](pareto/mp3/protocol.md) · '
-        '[Per track](pareto/mp3/paired.csv) · [SpectroStream pilot](08_formatos/README.md)'
-    ])
+    return (f"**After an MP3 pass.** On 20 Pueblo Nuevo recordings already in the study, one 320 kb/s MP3 round trip "
+            f"moved the saving from {x['original_pct']:.2f}% to {x['mp3_pct']:.2f}%, a change of {x['shift_pp']:+.3f} "
+            f"points with a 95% interval of {bounds(band)}. DuoRVQ was smaller on all 20 in both versions. "
+            "[Details](pareto/mp3/REPORT.md).")
 
 
 def markdown(d):
@@ -57,12 +22,6 @@ def markdown(d):
     bands=e['intervals']
     influence=e['omit_group_pp'].values()
     models=d['models']
-    ss=d['ss']
-    pilots=ss['summary']
-    from mp3_groups import breakdown
-    groups=breakdown(ss)
-    def pilot(panel,v):
-        return pilots[f'WF1/{PILOT[panel]}/{v}']
     def rate(x):
         return f"{x['saving_pct']:+.2f}%"
     def order(x,v):
@@ -71,14 +30,14 @@ def markdown(d):
     def row(r):
         return '| '+' | '.join(map(str,r))+' |'
     interval=bands['group']['shift_pp']
-    y,z=map(lambda v:pilot('all',v),('wav','mp3'))
     omitted=f'{min(influence):+.3f} to {max(influence):+.3f}'
     m=100*(1-models['ec6x_bytes']/models['lm_bytes'])
     lines=[
         '# Does the source format change DuoRVQ’s advantage over the EnCodec LM?',
         '',
-        'P2 · Exploratory paired follow-up to [P1](../results/REPORT.md) and the '
-        '[SpectroStream pilot](../../08_formatos/README.md).',
+        'P2 · Exploratory paired follow-up to [P1](../results/REPORT.md). The inputs reuse the '
+        '[plan](../../08_formatos/plan.md) of an earlier pilot, reported in '
+        '[within-frame-context](https://github.com/BxBtec/within-frame-context).',
         '',
         f"**DuoRVQ saved {full['original_pct']:.2f}% on the original excerpts and "
         f"{full['mp3_pct']:.2f}% after one 320 kb/s MP3 round trip.** The change was "
@@ -92,15 +51,11 @@ def markdown(d):
         f"{full['mp3_ec6x']-full['original_ec6x']:,} B to DuoRVQ. The paired interval includes zero. "
         'The data do not support a larger advantage after MP3. No equivalence margin was specified.',
         '',
-        f"The earlier SpectroStream pilot on these excerpts compared Current with Past. Its change was "
-        f"**{z['saving_pct']-y['saving_pct']:+.2f} pp**. The denominators, codec representations and "
-        'model contrasts differ. These numbers cannot be pooled or subtracted to isolate a mechanism.',
-        '',
         '## Files and paired changes',
         '',
         'The panel comprises 20 three-minute stereo recordings from the 62 already measured in Pueblo Nuevo. '
         'Four primary editions were WAV. Sixteen were FLAC with a label WAV yielding exactly the same samples. '
-        'Every MP3 was made from the WAV. Original bytes and file digests match [Table 13](../../publicacion/paper.md). '
+        'Every MP3 was made from the WAV. Original bytes and file digests match the [main study](../../publicacion/resultados/ec6x/pairs.csv). '
         'No recording was added to the validation totals.',
         '',
         '| Panel | Input | Tracks | LM bytes | DuoRVQ bytes | Saved | Smaller / tied / larger |',
@@ -137,22 +92,18 @@ def markdown(d):
         f"Seed {e['bootstrap']['seed']}, percentile intervals with linear interpolation. "
         f"The change ranged from {omitted} pp when omitting one performer group at a time. "
         'The intervals describe variation within this selected panel. They exclude training, model selection '
-        'and the choice of recordings or bitrate. The earlier pilot and original sizes were known. '
+        'and the choice of recordings or bitrate. The original sizes were known. '
         'The [plan](protocol.md) was fixed locally before measuring the EnCodec MP3 versions.',
         '',
         '## One line per recording',
         '',
-        'The first two savings columns compare DuoRVQ with the official EnCodec LM. '
-        'The other pair compares Current with Past in SpectroStream, pooling eight paired seeds per recording. '
-        'All savings are percentages. Both changes are in percentage points.',
+        'Savings of DuoRVQ over the official EnCodec LM are percentages. The change is in percentage points.',
         '',
-        '| ID | Primary | Duo original | Duo MP3 | Change | SS original | SS MP3 | Change |',
-        '|---|---|---:|---:|---:|---:|---:|---:|']
+        '| ID | Primary | Original | After MP3 | Change |',
+        '|---|---|---:|---:|---:|']
     for t in d['tracks']:
-        other=ss['records'][t['id']]
         lines.append(row([t['id'],t['primary'].upper()]+[
-            f'{val:+.3f}' for val in (t['original_pct'],t['mp3_pct'],t['shift_pp'],
-                                      other['wav_pct'],other['mp3_pct'],other['shift_pp'])]))
+            f'{val:+.3f}' for val in (t['original_pct'],t['mp3_pct'],t['shift_pp'])]))
     lines += [
         '',
         '## EnCodec playback and installed files',
@@ -185,66 +136,14 @@ def markdown(d):
         'Both systems restored the fixed EnCodec indices and scales under each input. '
         f"All {e['timed_outputs']} timed waveform digests also matched the corresponding reference. "
         f"Across inputs, {full['changed']:,} of {full['indices']:,} EnCodec index positions changed "
-        f"({100*full['changed']/full['indices']:.2f}%). The corresponding SpectroStream fraction was "
-        f"{100*ss['index_changes']/ss['index_count']:.2f}%. A change in the index sequence says nothing "
+        f"({100*full['changed']/full['indices']:.2f}%). A change in the index sequence says nothing "
         'about audibility. These tests do not recommend lossy preprocessing or establish equal source quality.',
-        '',
-        '## Context for the SpectroStream reversal',
-        '',
-        'The [input audit](../../08_formatos/resultados/delivered.csv) covers 923 source files. '
-        'The 525 fitting, 32 development, 128 original Jamendo and 127 reserved Jamendo inputs arrived as '
-        '320 kb/s MP3. Pueblo Nuevo supplied 58 FLAC and four WAV files. blocSonic supplied 49 FLAC files. '
-        'Earlier processing is unknown. The 20-track pilot did not include blocSonic.',
-        '',
-        '| SpectroStream, Current vs Past | Original | After MP3 | Change |',
-        '|---|---:|---:|---:|']
-    for key,title in {**GROUPS,'one':'One per linked group'}.items():
-        a,b=pilot(key,'wav'),pilot(key,'mp3')
-        lines.append(row([title,rate(a),rate(b),f"{b['saving_pct']-a['saving_pct']:+.2f} pp"]))
-    small={k:pilots[k+'/prueba8/wav'] for k in ('wav','flac','mp3')}
-    diff=100*(1-small['wav']['now_mean']/small['mp3']['now_mean'])
-    lines += [
-        '',
-        f"With the WF1 predictors frozen, the relative saving improved on {ss['improved']}/20 tracks, "
-        f"including {ss['flips']} reversals from negative to positive. "
-        f"It improved in {ss['better_cells']}/160 paired track–seed cells. Repeated seeds do not increase "
-        f"the number of recordings. WAV and FLAC controls yielded identical input samples. "
-        'Repacking an unchanged signal differs from applying a lossy MP3 encoder.',
-        '',
-        '### The recordings where Current originally lost',
-        '',
-        'The following [breakdown](../../08_formatos/resultados/by_initial_sign.csv) was defined after '
-        'observing the original outcomes. It groups recordings by the sign of the original eight-seed contrast. '
-        'It is descriptive and cannot serve as an independent test.',
-        '',
-        '| Original result | Tracks | Original saving | After MP3 | Change |',
-        '|---|---:|---:|---:|---:|']
-    for key,g in groups.items():
-        label={'loss':'Current larger','win':'Current smaller'}[key]
-        lines.append(row([label,g['n'],f"{g['original_pct']:+.2f}%",f"{g['mp3_pct']:+.2f}%",f"{g['shift_pp']:+.2f} pp"]))
-    lines += [
-        '',
-        '### A smaller experiment varied the fitting source',
-        '',
-        'The same eight held-out lossless recordings were evaluated after training on 10 other recordings '
-        'with two development examples, two paired seeds and 420 updates per fit. WAV and FLAC use the same '
-        'PCM. Separate fits on them check run-to-run variation.',
-        '',
-        '| Training input | Past mean (B) | Current mean (B) | Current saving |',
-        '|---|---:|---:|---:|']
-    for label,q in small.items():
-        lines.append(row([label.upper(),f"{q['lag_mean']:,.2f}",f"{q['now_mean']:,.2f}",rate(q)]))
-    lines += [
-        '',
-        f"Switching the small fit from MP3 to WAV reduced Current’s mean size by {diff:.2f}% on lossless "
-        'inputs. Past still used fewer bytes in the aggregate. The training budget and repertoire differ '
-        'from WF1. This does not establish why the original catalogues differed.',
         '',
         '## Verification',
         '',
         'Run `make mp3-audit` for offline checks and `make mp3-stats` to reproduce the paired resampling '
         'and its independent cross-check. See the [replay instructions](../../REPRODUCE.md), '
-        '[sealed plan](plan.json), [event records](files.csv), [both comparisons](paired.csv), [track estimates](tracks.csv), '
+        '[sealed plan](plan.json), [event records](files.csv), [paired sizes](paired.csv), [track estimates](tracks.csv), '
         '[raw timing](clocks.csv), [timing summary](timing.csv), [estimates](estimates.json), '
         '[environment](environment.json) and [timer identity](clock.json). No audio or weights are included.',
         '']

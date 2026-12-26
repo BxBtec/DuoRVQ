@@ -1,4 +1,4 @@
-"""Review kit replay. Install no private model in the public package.
+"""Replay the EC6X study from the published records.
 
 Use unmodified WF1 inputs and the original EnCodec binaries or re-create them
 under the same output root. One can check the LM without the EC6X weights.

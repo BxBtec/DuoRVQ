@@ -1,4 +1,4 @@
-# Any music, weights, work and compiler outputs stay on the research machine.
+# Music, weights, encoded files, work and compiler outputs stay out of the repository.
 /salidas/
 /build/
 /dist/
@@ -26,6 +26,7 @@
 *.npy
 *.rvq
 *.rvq1
+*.duorvq
 *.ce
 *.ecdc
 *.lm

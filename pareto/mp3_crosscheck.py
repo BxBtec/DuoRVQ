@@ -55,27 +55,6 @@ def independent_bounds(rows,unit):
     return np.stack([linear(.025),linear(.975)]).T
 
 
-def verify_pilot():
-    totals=defaultdict(int)
-    for r in read(SS/'archivos.csv'):
-        if r['fit']=='WF1' and r['test'] in ('wav','mp3'):
-            totals[r['id'],r['test'],r['arm']]+=int(r['bytes'])
-    tracks=[r for r in read(SS/'por_tema.csv') if r['fit']=='WF1']
-    match(len(tracks),20)
-    for track in tracks:
-        pair=[]
-        for v in ('wav','mp3'):
-            a,b=[totals[track['id'],v,side] for side in ('lag','now')]
-            pair.append(gain(a,b))
-            match(pair[-1],track[v+'_pct'])
-        match(pair[1]-pair[0],track['shift_pp'])
-    for row in read(SS/'resumen.csv'):
-        v=row['test']
-        if row['panel']=='pueblo20' and v in ('wav','mp3'):
-            a,b=[sum(totals[r['id'],v,side] for r in tracks) for side in ('lag','now')]
-            match(gain(a,b),row['saving_pct'])
-
-
 def validate(folder):
     sources=read(SS/'fuentes.csv')
     rows=read(folder/'tracks.csv')
@@ -150,8 +129,7 @@ def validate(folder):
         match(sum(measures['ec6x'][i]<measures['lm'][i] for i in selected),t['faster'])
         for value,name in zip(sums,ARMS):
             match(Fraction(value,len(selected)*len(pass_ids)*1_000_000_000),t[name+'_mean_s'])
-    verify_pilot()
-    print('Independent P2 check passed. 20 tracks, 18 groups, 12 bootstrap limits, 36 timing cells and SS pilot.')
+    print('Independent P2 check passed. 20 tracks, 18 groups, 12 bootstrap limits, 36 timing cells.')
 
 
 if __name__=='__main__':

@@ -1,4 +1,4 @@
-"""Prepare an isolated evaluation tree from the checked private review copy."""
+"""Prepare an isolated evaluation tree from the checked repository."""
 from pathlib import Path
 from common_wf import ROOT, RESULT, PROTO, X, lock, put, sha, save, assertf, read
 
@@ -9,7 +9,7 @@ def inputs():
         p=ROOT/label
         assertf(not Path(label).is_absolute() and '..' not in Path(label).parts
                 and p.resolve().is_relative_to(ROOT) and sha(p)==digest,label)
-        # Review observations, fitted records and machine information never
+        # Study observations, fitted records and machine information never
         # seed a rerun. Frozen selections and codec container manifests do.
         if p==PROTO/'evaluation.json':continue
         if p.is_relative_to(RESULT) and p.relative_to(RESULT).parts[0] not in (

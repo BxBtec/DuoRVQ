@@ -9,8 +9,6 @@ from pathlib import Path
 import statistics
 import mp3_panel as p
 import mp3_clock as clock
-import mp3_pilot as pilot
-import mp3_sources
 import evidence
 from common_wf import assertf, read, put, sha, encode
 
@@ -196,10 +194,8 @@ def analyze(folder,recompute=False,storage_only=False):
     if times is not None:
         timing=time_summary(panel,times)
         evidence.update(clocks=sha(folder/'clocks.csv'),clock=sha(folder/'clock.json'),timed_outputs=160)
-    history=pilot.verified()
     models=model_inventory()
-    return dict(estimates=evidence,tracks=records,timing=timing,ss=history,cpu=env['cpu'],
-                formats=mp3_sources.verified(),models=models)
+    return dict(estimates=evidence,tracks=records,timing=timing,cpu=env['cpu'],models=models)
 
 
 def model_inventory():

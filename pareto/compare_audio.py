@@ -1,6 +1,6 @@
-"""One authorized stereo input through the frozen EC6X and released LM paths.
+"""One stereo input through the frozen EC6X and released LM paths.
 
-This is a functional check. It never edits the paper, the panel, or the P1 receipts.
+This is a functional check. It never edits the study, the panel, or the P1 receipts.
 """
 import argparse
 import importlib
@@ -19,8 +19,8 @@ def preflight():
     if not b.EC.is_file() or not b.LM.is_file():
         raise SystemExit('Run make ec6x-weights to obtain the two released EnCodec checkpoints.')
     if not b.MUSIC.is_file():
-        raise SystemExit('Missing authorized final_pair320.rvq. See publicacion/EC6X.md for the exact '
-                         'four-stage rebuild. Try make smoke to check the reader without learned weights.')
+        raise SystemExit('Run make weights to download the DuoRVQ predictor. '
+                         'Try make smoke to check the reader without learned weights.')
     b.check_inputs()
     assertf(b.LIB.is_file(), 'Build the reader with make dentro-lector')
 

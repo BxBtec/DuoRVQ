@@ -226,7 +226,8 @@ def documents(data, dest=e.DATA):
     body = markdown(data)
     if dest.resolve() == (b.RUN/'export').resolve():
         for rel in ('../plan.json', '../protocol.md', '../mp3/REPORT.md', '../../REPRODUCE.md',
-                    '../../publicacion/resultados/ec6x/pairs.csv'):
+                    '../../publicacion/resultados/ec6x/pairs.csv', '../../preprint/preprint.md',
+                    '../../preprint/supplement.md'):
             link = os.path.relpath((e.DATA/rel).resolve(), dest.resolve())
             body = body.replace(']('+rel+')', ']('+quote(link)+')')
     return {'summary.csv': csv_table(main), 'robustness.csv': csv_table(other),

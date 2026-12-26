@@ -1,16 +1,14 @@
 # Does the source format change DuoRVQ’s advantage over the EnCodec LM?
 
-P2 · Exploratory paired follow-up to [P1](../results/REPORT.md) and the [SpectroStream pilot](../../08_formatos/README.md).
+P2 · Exploratory paired follow-up to [P1](../results/REPORT.md). The inputs reuse the [plan](../../08_formatos/plan.md) of an earlier pilot, reported in [within-frame-context](https://github.com/BxBtec/within-frame-context).
 
 **DuoRVQ saved 12.28% on the original excerpts and 12.26% after one 320 kb/s MP3 round trip.** The change was **-0.021 percentage points** (paired performer-group 95% interval [-0.051, +0.008] pp). Its relative advantage increased on 8, stayed equal on 0 and decreased on 12 recordings. Median track change -0.011 pp.
 
 DuoRVQ produced smaller files on 20/20 originals and 20/20 conversions. The MP3 step added 1,249 B to the LM total and 1,486 B to DuoRVQ. The paired interval includes zero. The data do not support a larger advantage after MP3. No equivalence margin was specified.
 
-The earlier SpectroStream pilot on these excerpts compared Current with Past. Its change was **+10.28 pp**. The denominators, codec representations and model contrasts differ. These numbers cannot be pooled or subtracted to isolate a mechanism.
-
 ## Files and paired changes
 
-The panel comprises 20 three-minute stereo recordings from the 62 already measured in Pueblo Nuevo. Four primary editions were WAV. Sixteen were FLAC with a label WAV yielding exactly the same samples. Every MP3 was made from the WAV. Original bytes and file digests match [Table 13](../../publicacion/paper.md). No recording was added to the validation totals.
+The panel comprises 20 three-minute stereo recordings from the 62 already measured in Pueblo Nuevo. Four primary editions were WAV. Sixteen were FLAC with a label WAV yielding exactly the same samples. Every MP3 was made from the WAV. Original bytes and file digests match the [main study](../../publicacion/resultados/ec6x/pairs.csv). No recording was added to the validation totals.
 
 | Panel | Input | Tracks | LM bytes | DuoRVQ bytes | Saved | Smaller / tied / larger |
 |---|---|---:|---:|---:|---:|---:|
@@ -36,34 +34,34 @@ Each saving is 100 × (1 − total DuoRVQ bytes / total LM bytes). The change su
 | 18 performer groups | [+10.78, +14.21] | [+10.76, +14.18] | [-0.051, +0.008] |
 | 20 recording IDs | [+10.74, +14.14] | [+10.73, +14.10] | [-0.052, +0.007] |
 
-All four byte counts move together in each of 50,000 draws. Seed 20261221, percentile intervals with linear interpolation. The change ranged from -0.027 to -0.012 pp when omitting one performer group at a time. The intervals describe variation within this selected panel. They exclude training, model selection and the choice of recordings or bitrate. The earlier pilot and original sizes were known. The [plan](protocol.md) was fixed locally before measuring the EnCodec MP3 versions.
+All four byte counts move together in each of 50,000 draws. Seed 20261221, percentile intervals with linear interpolation. The change ranged from -0.027 to -0.012 pp when omitting one performer group at a time. The intervals describe variation within this selected panel. They exclude training, model selection and the choice of recordings or bitrate. The original sizes were known. The [plan](protocol.md) was fixed locally before measuring the EnCodec MP3 versions.
 
 ## One line per recording
 
-The first two savings columns compare DuoRVQ with the official EnCodec LM. The other pair compares Current with Past in SpectroStream, pooling eight paired seeds per recording. All savings are percentages. Both changes are in percentage points.
+Savings of DuoRVQ over the official EnCodec LM are percentages. The change is in percentage points.
 
-| ID | Primary | Duo original | Duo MP3 | Change | SS original | SS MP3 | Change |
-|---|---|---:|---:|---:|---:|---:|---:|
-| pn250 | WAV | +8.344 | +8.336 | -0.007 | +5.101 | +6.491 | +1.390 |
-| pn249 | WAV | +9.489 | +9.542 | +0.053 | -10.563 | +5.083 | +15.645 |
-| pn241 | FLAC | +21.752 | +21.684 | -0.068 | +5.876 | +7.146 | +1.270 |
-| pn239 | WAV | +11.160 | +11.186 | +0.027 | -7.310 | +5.195 | +12.505 |
-| pn237 | FLAC | +8.458 | +8.348 | -0.110 | -4.310 | +5.467 | +9.777 |
-| pn235 | FLAC | +8.214 | +8.254 | +0.040 | -1.413 | +4.350 | +5.764 |
-| pn234 | FLAC | +13.658 | +13.637 | -0.021 | -9.875 | +4.758 | +14.633 |
-| pn230 | FLAC | +23.691 | +23.470 | -0.220 | -3.176 | +8.203 | +11.378 |
-| pn228 | WAV | +18.920 | +18.874 | -0.046 | -23.913 | +7.221 | +31.134 |
-| pn224 | FLAC | +14.513 | +14.541 | +0.028 | -1.348 | +6.113 | +7.461 |
-| pn222 | FLAC | +15.016 | +14.921 | -0.096 | +3.650 | +6.815 | +3.166 |
-| pn221 | FLAC | +9.877 | +9.912 | +0.035 | -5.086 | +3.026 | +8.112 |
-| pn218 | FLAC | +8.287 | +8.224 | -0.063 | -14.684 | +2.966 | +17.650 |
-| pn210 | FLAC | +11.824 | +11.830 | +0.006 | -12.559 | +4.093 | +16.652 |
-| pn209 | FLAC | +10.675 | +10.665 | -0.010 | +2.404 | +3.546 | +1.142 |
-| pn202 | FLAC | +12.052 | +12.152 | +0.100 | -11.549 | +5.033 | +16.582 |
-| pn194 | FLAC | +10.608 | +10.632 | +0.024 | +1.417 | +5.358 | +3.941 |
-| pn188 | FLAC | +13.849 | +13.770 | -0.079 | +1.896 | +6.858 | +4.962 |
-| pn187 | FLAC | +11.468 | +11.456 | -0.012 | -5.078 | +5.012 | +10.090 |
-| pn169 | FLAC | +10.484 | +10.446 | -0.038 | -6.016 | +2.437 | +8.453 |
+| ID | Primary | Original | After MP3 | Change |
+|---|---|---:|---:|---:|
+| pn250 | WAV | +8.344 | +8.336 | -0.007 |
+| pn249 | WAV | +9.489 | +9.542 | +0.053 |
+| pn241 | FLAC | +21.752 | +21.684 | -0.068 |
+| pn239 | WAV | +11.160 | +11.186 | +0.027 |
+| pn237 | FLAC | +8.458 | +8.348 | -0.110 |
+| pn235 | FLAC | +8.214 | +8.254 | +0.040 |
+| pn234 | FLAC | +13.658 | +13.637 | -0.021 |
+| pn230 | FLAC | +23.691 | +23.470 | -0.220 |
+| pn228 | WAV | +18.920 | +18.874 | -0.046 |
+| pn224 | FLAC | +14.513 | +14.541 | +0.028 |
+| pn222 | FLAC | +15.016 | +14.921 | -0.096 |
+| pn221 | FLAC | +9.877 | +9.912 | +0.035 |
+| pn218 | FLAC | +8.287 | +8.224 | -0.063 |
+| pn210 | FLAC | +11.824 | +11.830 | +0.006 |
+| pn209 | FLAC | +10.675 | +10.665 | -0.010 |
+| pn202 | FLAC | +12.052 | +12.152 | +0.100 |
+| pn194 | FLAC | +10.608 | +10.632 | +0.024 |
+| pn188 | FLAC | +13.849 | +13.770 | -0.079 |
+| pn187 | FLAC | +11.468 | +11.456 | -0.012 |
+| pn169 | FLAC | +10.484 | +10.446 | -0.038 |
 
 ## EnCodec playback and installed files
 
@@ -88,42 +86,8 @@ The installed predictors are identical across source conditions. The released LM
 
 ### Integrity and signal changes
 
-Both inputs reproduce the exact PCM digests from the pilot. We checked zero sample lag in three regions per recording, matched resampling and gain, length and absence of clipping. Both systems restored the fixed EnCodec indices and scales under each input. All 160 timed waveform digests also matched the corresponding reference. Across inputs, 294,300 of 2,181,760 EnCodec index positions changed (13.49%). The corresponding SpectroStream fraction was 73.03%. A change in the index sequence says nothing about audibility. These tests do not recommend lossy preprocessing or establish equal source quality.
-
-## Context for the SpectroStream reversal
-
-The [input audit](../../08_formatos/resultados/delivered.csv) covers 923 source files. The 525 fitting, 32 development, 128 original Jamendo and 127 reserved Jamendo inputs arrived as 320 kb/s MP3. Pueblo Nuevo supplied 58 FLAC and four WAV files. blocSonic supplied 49 FLAC files. Earlier processing is unknown. The 20-track pilot did not include blocSonic.
-
-| SpectroStream, Current vs Past | Original | After MP3 | Change |
-|---|---:|---:|---:|
-| All 20 | -5.07% | +5.22% | +10.28 pp |
-| Primary WAV | -9.32% | +5.97% | +15.30 pp |
-| FLAC with matching WAV | -4.01% | +5.03% | +9.04 pp |
-| One per linked group | -5.43% | +5.14% | +10.57 pp |
-
-With the WF1 predictors frozen, the relative saving improved on 20/20 tracks, including 14 reversals from negative to positive. It improved in 160/160 paired track–seed cells. Repeated seeds do not increase the number of recordings. WAV and FLAC controls yielded identical input samples. Repacking an unchanged signal differs from applying a lossy MP3 encoder.
-
-### The recordings where Current originally lost
-
-The following [breakdown](../../08_formatos/resultados/by_initial_sign.csv) was defined after observing the original outcomes. It groups recordings by the sign of the original eight-seed contrast. It is descriptive and cannot serve as an independent test.
-
-| Original result | Tracks | Original saving | After MP3 | Change |
-|---|---:|---:|---:|---:|
-| Current larger | 14 | -8.45% | +4.87% | +13.32 pp |
-| Current smaller | 6 | +3.41% | +6.04% | +2.63 pp |
-
-### A smaller experiment varied the fitting source
-
-The same eight held-out lossless recordings were evaluated after training on 10 other recordings with two development examples, two paired seeds and 420 updates per fit. WAV and FLAC use the same PCM. Separate fits on them check run-to-run variation.
-
-| Training input | Past mean (B) | Current mean (B) | Current saving |
-|---|---:|---:|---:|
-| WAV | 67,936.69 | 68,239.06 | -0.45% |
-| FLAC | 67,936.44 | 68,238.94 | -0.45% |
-| MP3 | 69,644.06 | 71,281.56 | -2.35% |
-
-Switching the small fit from MP3 to WAV reduced Current’s mean size by 4.27% on lossless inputs. Past still used fewer bytes in the aggregate. The training budget and repertoire differ from WF1. This does not establish why the original catalogues differed.
+Both inputs reproduce the exact PCM digests from the pilot. We checked zero sample lag in three regions per recording, matched resampling and gain, length and absence of clipping. Both systems restored the fixed EnCodec indices and scales under each input. All 160 timed waveform digests also matched the corresponding reference. Across inputs, 294,300 of 2,181,760 EnCodec index positions changed (13.49%). A change in the index sequence says nothing about audibility. These tests do not recommend lossy preprocessing or establish equal source quality.
 
 ## Verification
 
-Run `make mp3-audit` for offline checks and `make mp3-stats` to reproduce the paired resampling and its independent cross-check. See the [replay instructions](../../REPRODUCE.md), [sealed plan](plan.json), [event records](files.csv), [both comparisons](paired.csv), [track estimates](tracks.csv), [raw timing](clocks.csv), [timing summary](timing.csv), [estimates](estimates.json), [environment](environment.json) and [timer identity](clock.json). No audio or weights are included.
+Run `make mp3-audit` for offline checks and `make mp3-stats` to reproduce the paired resampling and its independent cross-check. See the [replay instructions](../../REPRODUCE.md), [sealed plan](plan.json), [event records](files.csv), [paired sizes](paired.csv), [track estimates](tracks.csv), [raw timing](clocks.csv), [timing summary](timing.csv), [estimates](estimates.json), [environment](environment.json) and [timer identity](clock.json). No audio or weights are included.

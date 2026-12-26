@@ -136,25 +136,26 @@ def markdown(data):
         'reconstructs the fixed EnCodec file. Both then complete waveform synthesis. Timers include parsing '
         'and decoding, excluding file I/O, loading models, output hashing and the playback device. '
         'A different runtime, numerical precision or processor could change the result.',
-        f"* The earlier 12-track benchmark in Supplement S11 had CPU medians of {pair(old,'median')} s. "
+        f"* The earlier 12-track benchmark in Section S5 of the [supplement](../../preprint/supplement.md) had CPU medians of {pair(old,'median')} s. "
         'It is separate from these first-pass totals. No historical timing was pooled into the new estimates.',
-        f"* As a counterexample, the local integer port in Table S15 used {port['predictor_bytes']:,} B and "
+        f"* As a counterexample, the local integer port in Table S3 used {port['predictor_bytes']:,} B and "
         f"had a {port['median_s']:.2f} s median on those same 12 tracks. It was faster and smaller than EC6X, "
         f"but its files averaged {port['mean_bytes']:,.2f} B versus "
         f"{original['ec6x_sum']/original['n']:,.2f} B across the original 128. "
         'This port is a separate implementation and was outside the two-arm P1 study.',
         '* The timing plan followed the EC6X file-size study. Original Jamendo was visible during system '
         'selection. The 14.46% observation concerns the secondary EC6X profile. The primary EC6P result on '
-        'the same material was 12.66%. P1 reuses the files of Table 13. The six-contrast calculation is '
+        'the same material was 12.66%. P1 reuses the files of the storage study (Table 1 of the [preprint](../../preprint/preprint.md)). The six-contrast calculation is '
         'retrospective for bytes and leaves the original three-contrast analysis intact. '
         'The original three-contrast intervals included 14.46% only for reserved Jamendo. '
         'The wider P1 intervals also include it for Pueblo Nuevo. All three new file-saving estimates '
         'are below the historical point. The joint test asks whether both savings are positive.',
         '* Changes in model architecture, precision, mixing, file framing and code all contribute to this '
-        'system comparison. Only the separate parameter-matched WF1 comparison addresses within-frame conditioning. '
+        'system comparison. A [companion study](https://github.com/BxBtec/within-frame-context) isolates '
+        'within-frame conditioning with predictors of equal size. '
         'P1 compares different recordings from each collection. The [P2 follow-up](../mp3/REPORT.md) '
         'holds the recording fixed and measures the effect of a 320 kb/s MP3 round trip on 20 Pueblo Nuevo '
-        'excerpts. It also reports the separate SpectroStream pilot and the delivered source formats.',
+        'excerpts.',
         f"* First pair started {d['start']}. Last pair ended {d['end']}. The local timestamps are unauthenticated. "
         f"The [plan](../plan.json) has SHA-256 `{d['plan']}`.",
         '',
@@ -176,60 +177,27 @@ def markdown(data):
 
 
 def readme(data):
-    """Keep the repository headline, the interactive page and the tables aligned."""
-    main = data['summary']
-    m = data['models']
-    val = main['validation']
-    f, c, w = (val[k] for k in ('bytes','cpu','wall'))
-    n = f['n']
-    saved = gain(m['lm_bytes'],m['ec6x_bytes'])
-    old = data['historical']['cpu']
+    """Blocks of the README that must follow the measurements."""
+    main, m = data['summary'], data['models']
     port = data['historical']['controls']['meta8']
-    claim = ('All three validation collections passed the joint rule.'
-             if data['decision']['supported'] else 'The three-collection joint rule did not pass.')
-    lines = [
-        '### Three costs at identical EnCodec reconstruction',
-        '',
-        f"Across **{n} validation tracks**, the measured reductions were **{f['gain']:.2f}% in file bytes**, "
-        f"**{c['gain']:.2f}% in CPU time** and **{saved:.2f}% in installed predictor bytes**. "
-        f"EC6X produced a smaller file and needed less CPU on {c['joint_wins']} of {n} tracks. {claim}",
-        '',
-        '| Collection | Tracks | File totals, LM → EC6X (B) | File saving | CPU saving | Elapsed saving |',
-        '|---|---:|---:|---:|---:|---:|']
-    for k in (*ORDER,'validation'):
-        a = main[k]
-        label = NAMES[k] if k!='historical' else 'Original Jamendo, historical'
-        cells = [label, str(a['bytes']['n']),pair(a['bytes'],'sum',',d'),
-                 *(f"{a[j]['gain']:.2f}%" for j in ('bytes','cpu','wall'))]
+    old = data['historical']['cpu']
+    table = ['| Collection | Tracks | Official LM (B) | DuoRVQ (B) | Bytes saved | Smaller files |',
+             '|---|---:|---:|---:|---:|---:|']
+    for k in ('replica','external','transfer','validation','historical'):
+        f = main[k]['bytes']
+        cells = [{'validation':'Validation, all three','historical':'Original Jamendo, used in development'}.get(k,NAMES[k]),
+                 str(f['n']), f"{f['lm_sum']:,}", f"{f['ec6x_sum']:,}", f"{f['gain']:.2f}%", f"{f['wins']}/{f['n']}"]
         if k=='validation':
             cells = [f'**{u}**' for u in cells]
-        lines.append('| '+' | '.join(cells)+' |')
-    lines += [
-        '',
-        f"All excerpts last 180 seconds. On {data['chip']}, mean validation decoding time through synthesis was "
-        f"**{c['lm_sum']/n:.2f} → {c['ec6x_sum']/n:.2f} CPU seconds** and "
-        f"**{w['lm_sum']/n:.2f} → {w['ec6x_sum']/n:.2f} elapsed seconds** per excerpt. "
-        f"Files and models were in memory, with one CPU thread. Totals exclude original Jamendo "
-        f"and repeats. The [P1 report](pareto/results/REPORT.md) gives intervals, order checks and repeated reads. "
-        'The file-size results in [Table 13](publicacion/paper.md) predate this timing follow-up.',
-        '',
-        '| Predictor accounting | Official LM | EC6X |',
-        '|---|---:|---:|',
-        f"| Installed predictor file | {m['lm_bytes']:,} B | {m['ec6x_bytes']:,} B |",
-        f"| With the same EnCodec checkpoint | {m['lm_bytes']+m['shared_bytes']:,} B | "
-        f"{m['ec6x_bytes']+m['shared_bytes']:,} B |",
-        f"| Learned scalar parameters | {m['lm_parameters']:,} | {m['ec6x_parameters']:,} |",
-        '',
-        '**The comparison depends on what ships.** EC6X uses two networks with quantized matrices and more '
-        f"parameters. The published LM includes 16 levels. Counting only the transformer and the four levels "
-        f"used at 6 kb/s gives **{m['lm_four_fp32_bytes']:,} B** of FP32 tensors, less than EC6X. "
-        'That estimate is hypothetical. The [inventory](pareto/results/models.json) records all tensor shapes.',
-        '',
-        '**This is a pairwise result.** The EC6X reader uses C++ and the reference uses Python/PyTorch. '
-        f"On the [earlier 12-track subset](publicacion/supplement.md#s11-earlier-controls-and-system-validation), "
-        f"a local integer port had a lower CPU median than EC6X ({port['median_s']:.2f} vs "
-        f"{old['ec6x_median']:.2f} s) and smaller weights, with larger files on average. "
-        'The evidence cannot establish a global Pareto frontier or isolate the effect of within-frame context. '
-        'The primary matched study, **WF1**, tests that mechanism separately across EnCodec, SpectroStream and MOSS Nano.',
-        '']
-    return '\n'.join(lines)
+        table.append('| '+' | '.join(cells)+' |')
+    c = main['validation']['cpu']
+    size = (f"**More parameters, smaller file.** DuoRVQ has {m['ec6x_parameters']:,} parameters and the official LM "
+            f"{m['lm_parameters']:,}. The installed file is smaller ({m['ec6x_bytes']:,} against {m['lm_bytes']:,} B) because "
+            f"its matrices are quantized and the LM ships 16 levels in float32. Counting only the four levels used here, "
+            f"the LM would take {m['lm_four_fp32_bytes']:,} B, less than DuoRVQ.")
+    clock = (f"**CPU time is not a method comparison.** On one {data['chip']} thread, decoding through synthesis took "
+             f"{c['ec6x_sum']/c['n']:.2f} s of CPU per three-minute track against {c['lm_sum']/c['n']:.2f} s for the reference. "
+             f"DuoRVQ's reader is C++ and the reference is Python/PyTorch, so this does not show that the method is faster. "
+             f"A local integer port of the LM was faster than DuoRVQ on a 12-track subset ({port['median_s']:.2f} against "
+             f"{old['ec6x_median']:.2f} s), with larger files.")
+    return ['\n'.join(table), size, clock]

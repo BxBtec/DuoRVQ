@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use or discuss this work, please cite the preprint."
+title: "DuoRVQ: an exact entropy recoder for EnCodec at 48 kHz. Code, data and weights"
+type: software
+authors:
+  - family-names: "Barceló"
+    given-names: "Lautaro"
+    alias: lauutt
+version: "1.0"
+date-released: "2026-12-26"
+license: MIT
+repository-code: "https://github.com/BxBtec/DuoRVQ"
+preferred-citation:
+  type: article
+  title: "DuoRVQ: an exact entropy recoder for EnCodec at 48 kHz"
+  authors:
+    - family-names: "Barceló"
+      given-names: "Lautaro"
+      alias: lauutt
+  year: 2026
+  month: 12
+  notes: "Preprint, not peer reviewed"
+  url: "https://github.com/BxBtec/DuoRVQ"
